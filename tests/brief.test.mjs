@@ -69,9 +69,61 @@ test('a length the page cannot read is not invented: TripDeputy uses its own def
   assert.match(notes.join(' '), /does not say how many, so it starts at its usual length/);
 });
 
-test('the kid-friendly chip sets TripDeputy\'s kids flag; "no kids" in the words does not', () => {
-  assert.equal(openInTripDeputy(b.tripDeputyLink(b.briefFromForm({ ...LISBON, tags: ['Kid-friendly'] })).url).kids, true);
-  assert.equal(openInTripDeputy(b.tripDeputyLink(b.briefFromForm({ ...LISBON, who: 'two adults and three kids', tags: [] })).url).kids, false);
+test('the kid-friendly chip sets TripDeputy\'s kids flag, and so do words that name children; "no kids" does not', () => {
+  const kids = (who, tags = []) => openInTripDeputy(b.tripDeputyLink(b.briefFromForm({ ...LISBON, who, tags })).url).kids;
+  assert.equal(kids('me + partner, no kids', ['Kid-friendly']), true);
+  // hq#1621: the party is prefilled, so children named in "Who's going" reach TripDeputy too.
+  assert.equal(kids('two adults and three kids'), true);
+  assert.equal(kids('family of four, kids 6 and 9'), true);
+  assert.equal(kids('us and the baby'), true);
+  assert.equal(kids('grandparents and two grandkids'), true);
+  for (const who of ['me + partner, no kids', 'adults only', 'a kid-free weekend', 'four friends, without children', 'me and two friends', ''])
+    assert.equal(kids(who), false, who);
+});
+
+test('reading a date range: the start and the nights come from both ends, or not at all', () => {
+  const cases = {
+    'May 20 to 25, 2026': ['2026-05-20', 5], 'May 20 - May 25 2026': ['2026-05-20', 5], 'June 1\u20134, 2026': ['2026-06-01', 3],
+    'May 28 to June 2, 2026': ['2026-05-28', 5], '20-25 May 2026': ['2026-05-20', 5], '28 May to 2 June 2026': ['2026-05-28', 5],
+    '2026-05-20 to 2026-05-25': ['2026-05-20', 5], 'May 20, 2026 through May 27, 2026': ['2026-05-20', 7],
+  };
+  for (const [words, [start, nights]] of Object.entries(cases)) assert.deepEqual(b.readRange(words), { start, nights }, words);
+  // A range that cannot be trusted is no range: its end is never read as the start.
+  for (const words of ['Dec 28 to Jan 3, 2027', 'Feb 27 to 31 2026', '2026-01-01 to 2026-06-01'])
+    assert.deepEqual(b.readRange(words), { start: null, nights: null }, words);
+  for (const words of ['5 days in late May', 'May 20 2026', 'late May to early June', '']) assert.equal(b.readRange(words), null, words);
+});
+
+test('a date range opens in TripDeputy with its dates and length, and nothing left over in words', () => {
+  const { url, notes } = b.tripDeputyLink(b.briefFromForm({ ...LISBON, when: 'May 28 to June 2, 2026' }));
+  const trip = openInTripDeputy(url);
+  assert.equal(trip.startDate, '2026-05-28');
+  assert.equal(trip.nights, 5);
+  assert.equal(trip.constraints, LISBON.constraints);
+  assert.deepEqual(notes, []);
+  // Before hq#1621 the end of this range was taken for the start.
+  assert.equal(openInTripDeputy(b.tripDeputyLink(b.briefFromForm({ ...LISBON, when: 'May 20 to May 25, 2026' })).url).startDate, '2026-05-20');
+});
+
+test('a range the page cannot trust keeps its words and sets no dates', () => {
+  const { url, notes } = b.tripDeputyLink(b.briefFromForm({ ...LISBON, when: 'Dec 28 to Jan 3, 2027' }));
+  const trip = openInTripDeputy(url);
+  assert.equal(trip.startDate, null);
+  assert.equal(trip.nights, normalizeTrip({}).nights);
+  assert.match(trip.constraints, /When: Dec 28 to Jan 3, 2027$/);
+  assert.match(notes.join(' '), /No exact start date/);
+});
+
+test('the hand-off summary names what TripDeputy opens with, and what it will ask for', () => {
+  const full = b.handoffSummary(b.briefFromForm({ ...LISBON, when: 'May 28 to June 2, 2026', who: 'two adults and three kids' }));
+  assert.deepEqual(full.rows, [['Where', 'Lisbon, Portugal'], ['When', '5 nights from May 28, 2026'], ["Who's going", "two adults and three kids (kids' packing added)"]]);
+  assert.deepEqual(full.asks, []);
+  const lisbon = b.handoffSummary(b.briefFromForm(LISBON));
+  assert.deepEqual(lisbon.rows, [['Where', 'Lisbon, Portugal'], ['When', '4 nights'], ["Who's going", 'me + partner, no kids']]);
+  assert.deepEqual(lisbon.asks, ['your dates']);
+  assert.deepEqual(b.handoffSummary(b.briefFromForm({ when: 'Saturday day trip' })).rows, [['When', 'a day trip']]);
+  assert.deepEqual(b.handoffSummary(b.briefFromForm({ when: 'from 2026-05-20' })).rows, [['When', 'from May 20, 2026']]);
+  assert.deepEqual(b.handoffSummary(b.briefFromForm({})).asks, ['where you are going', 'your dates', 'how many nights', "who's going"]);
 });
 
 test('an empty form still makes a link TripDeputy opens, and the page says what is missing', () => {

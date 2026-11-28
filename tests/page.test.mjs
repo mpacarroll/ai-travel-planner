@@ -152,3 +152,81 @@ test('on a phone the new controls fit the screen', { skip }, async () => {
   }
   await ctx.close();
 });
+
+// hq#1621: the hand-off card under a built request. 127.0.0.1 is a preview
+// host, so the flag is on here; the production test below maps the live
+// hostname onto this server to prove it stays off there.
+test('after Build, the hand-off card carries the destination, dates and party into TripDeputy', { skip }, async () => {
+  const { page, ctx, errors, sent } = await openPage();
+  // The example is built on load, so the card is there from the first view.
+  await page.waitForSelector('#td-handoff');
+  assert.match(await page.textContent('#td-handoff'), /Lisbon, Portugal/);
+  assert.match(await page.textContent('#td-handoff'), /It will ask for your dates there\./);
+
+  await page.fill('#when', 'May 28 to June 2, 2026');
+  await page.fill('#who', 'two adults and three kids');
+  await page.click('#go');
+  const card = await page.textContent('#td-handoff');
+  assert.match(card, /5 nights from May 28, 2026/);
+  assert.match(card, /two adults and three kids \(kids' packing added\)/);
+  assert.doesNotMatch(card, /It will ask for/);
+  const href = await page.getAttribute('#td-handoff-go', 'href');
+  assert.equal(href, await page.getAttribute('#td-open', 'href'));
+  const url = new URL(href);
+  assert.equal(url.origin + url.pathname, 'https://tripdeputy.com/plan/');
+  assert.equal(url.search, '');
+  const trip = decodeTrip(tokenFromHash(url.hash));
+  assert.equal(trip.destination, 'Lisbon, Portugal');
+  assert.equal(trip.startDate, '2026-05-28');
+  assert.equal(trip.nights, 5);
+  assert.equal(trip.travelers, 'two adults and three kids');
+  assert.equal(trip.kids, true);
+  assert.equal(await page.getAttribute('#td-handoff-go', 'rel'), 'noopener');
+
+  // It follows a change made after Build, like the link further down.
+  await page.fill('#dest', 'Porto, Portugal');
+  assert.match(await page.textContent('#td-handoff'), /Porto, Portugal/);
+  // Clearing the example clears the request, and the card goes with it.
+  await page.click('#clear');
+  assert.equal(await page.locator('#td-handoff').count(), 0);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(sent, [], 'the page sent a request off this server');
+  await ctx.close();
+});
+
+test('the hand-off card stays off on the live site until its flag is turned on', { skip }, async () => {
+  // The live hostname, answered from this checkout: the page sees
+  // location.hostname === 'mpacarroll.github.io', as it does in production.
+  const ctx = await browser.newContext();
+  await ctx.route('https://mpacarroll.github.io/ai-travel-planner/**', async (route) => {
+    const rel = new URL(route.request().url()).pathname.replace(/^\/ai-travel-planner\//, '');
+    const p = path.join(root, rel);
+    const file = fs.existsSync(p) && fs.statSync(p).isDirectory() ? path.join(p, 'index.html') : p;
+    if (!file.startsWith(root) || !fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
+    return route.fulfill({ status: 200, contentType: TYPES[path.extname(file)] || 'application/octet-stream', body: fs.readFileSync(file) });
+  });
+  await ctx.route((u) => !u.href.startsWith('https://mpacarroll.github.io/'), (route) => route.abort());
+  const page = await ctx.newPage();
+  await page.goto('https://mpacarroll.github.io/ai-travel-planner/tool/');
+  await page.waitForFunction(() => document.getElementById('td-open').href.includes('#trip='));
+  assert.equal(await page.evaluate(() => location.hostname), 'mpacarroll.github.io');
+  await page.click('#go');
+  assert.equal(await page.locator('#td-handoff').count(), 0);
+  // The link further down still carries the answers there, as it did before.
+  assert.equal(decodeTrip(tokenFromHash(new URL(await page.getAttribute('#td-open', 'href')).hash)).destination, 'Lisbon, Portugal');
+  await ctx.close();
+});
+
+test('on a phone the hand-off card fits the screen', { skip }, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 740 } });
+  const page = await ctx.newPage();
+  await page.goto(`${base}/tool/`);
+  await page.fill('#who', 'two adults and three kids, ages 4, 7 and 11, plus grandma');
+  await page.click('#go');
+  await page.waitForSelector('#td-handoff-go');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert.ok(overflow <= 0, `page scrolls sideways by ${overflow}px`);
+  const box = await page.locator('#td-handoff').boundingBox();
+  assert.ok(box.x >= 0 && box.x + box.width <= 375, 'the card is off screen');
+  await ctx.close();
+});

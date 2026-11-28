@@ -55,5 +55,22 @@ of TripDeputy's own decoder and encoder (`tests/tripdeputy/`, refreshed with
 `bash tests/sync-tripdeputy.sh ../trip-deputy`), so a change to TripDeputy's link format fails here
 first. `tests/page.test.mjs` drives the page in Chromium when the `playwright` package is present.
 
+## The hand-off card after Build (hq#1621, behind a flag)
+
+Once a request is built, a card under it offers the next step: open the trip in TripDeputy with the
+destination, dates and who's going already filled in, and it names what TripDeputy will still ask for.
+It uses the same `#trip=` link as the section further down, so nothing is sent from this page.
+
+- **Dates:** a range of whole dates gives both the start and the nights ("May 28 to June 2, 2026",
+  "20-25 May 2026", "2026-05-20 to 2026-05-25"; the year may be given once, at the end). A range
+  that does not hold up (the end before the start, a day that does not exist, over 60 nights) sets no
+  dates at all and travels as words. Before this, the end of "May 20 to May 25, 2026" was read as the
+  start.
+- **Party:** words that name children ("two adults and three kids", "us and the baby") set
+  TripDeputy's kids flag, as the Kid-friendly chip already did; "no kids", "adults only" and
+  "kid-free" never do. The words themselves still go over as TripDeputy's travelers line.
+- **Flag:** `handoffCard` in `tool/flags.js`, `false` in production. It shows on previews only
+  (localhost, 127.0.0.1 and `*.pages.dev`). Turning it on for the live site is setting it to `true`.
+
 ## License
 MIT, see [LICENSE](LICENSE).

@@ -15,3 +15,10 @@ paths: ["tool/**", "tests/**"]
   imports ignore.
 - The link must refresh synchronously on a click in the form: a deferred
   refresh left it one chip behind, and the page test caught it.
+- New surfaces go behind a flag in `tool/flags.js` that is `false` in
+  production and on for preview hosts only (hq#1621). The hand-off card is
+  `handoffCard`; `tests/page.test.mjs` serves the page under the live
+  hostname with `ctx.route` to prove it stays off there.
+- In a Playwright test, never `assert.equal(await page.$(...), null)`: when
+  it fails, node tries to print the ElementHandle and the run is killed for
+  memory. Assert on `locator(...).count()` instead.

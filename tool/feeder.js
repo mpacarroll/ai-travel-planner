@@ -2,7 +2,8 @@
 // carries the answers as they stand, the answers save to a file, and a saved
 // file or a TripDeputy share link fills them back in. Reads and sets the form
 // through the DOM only, so the page's own script needs no change.
-import { briefFromForm, formFromBrief, tripDeputyLink, briefFile, readIncoming, INTERESTS } from './brief.js';
+import { briefFromForm, formFromBrief, tripDeputyLink, briefFile, readIncoming, handoffSummary, INTERESTS } from './brief.js';
+import { isOn } from './flags.js';
 
 const $ = (id) => document.getElementById(id);
 const FIELDS = { destination: 'dest', when: 'when', who: 'who', budget: 'budget', constraints: 'cons' };
@@ -26,8 +27,51 @@ function fillForm(form) {
   if (ex) ex.hidden = true;
 }
 
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+};
+
+// The hand-off card (flag handoffCard): once a request is built, the next
+// step under it is TripDeputy with the destination, dates and who's going
+// filled in. Same link as the one further down, so it carries the same
+// answers and sends nothing. Built with textContent only.
+function renderHandoff(brief, url) {
+  const out = $('out');
+  let card = $('td-handoff');
+  if (!isOn('handoffCard') || !out || !out.classList.contains('on')) { if (card) card.remove(); return; }
+  if (!card) {
+    card = el('section', 'td-handoff');
+    card.id = 'td-handoff';
+    card.setAttribute('aria-labelledby', 'td-handoff-h');
+    out.appendChild(card);
+  }
+  const { rows, asks } = handoffSummary(brief);
+  card.replaceChildren();
+  const h = el('h3', '', 'Want TripDeputy to keep this trip?');
+  h.id = 'td-handoff-h';
+  card.appendChild(h);
+  if (rows.length) {
+    card.appendChild(el('p', '', 'It opens with these already filled in:'));
+    const dl = el('dl', 'td-filled');
+    for (const [k, v] of rows) { dl.appendChild(el('dt', '', k)); dl.appendChild(el('dd', '', v)); }
+    card.appendChild(dl);
+  }
+  if (asks.length) card.appendChild(el('p', 'hint', `It will ask for ${asks.length === 1 ? asks[0] : `${asks.slice(0, -1).join(', ')} and ${asks[asks.length - 1]}`} there.`));
+  const go = el('a', 'btn td-go', 'Open it in TripDeputy');
+  go.id = 'td-handoff-go';
+  go.href = url;
+  go.rel = 'noopener';
+  card.appendChild(go);
+  card.appendChild(el('p', 'hint', 'Your answers ride inside the link, after the #, which browsers do not send to any server. TripDeputy\'s free planner keeps the trip in your browser, with no account.'));
+}
+
 function refresh() {
-  const { url, notes } = tripDeputyLink(briefFromForm(readForm()));
+  const brief = briefFromForm(readForm());
+  const { url, notes } = tripDeputyLink(brief);
+  renderHandoff(brief, url);
   $('td-open').href = url;
   $('td-notes').innerHTML = '';
   for (const n of notes) {

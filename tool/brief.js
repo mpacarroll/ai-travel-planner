@@ -114,14 +114,59 @@ function validDate(y, mo, d) {
   return !Number.isNaN(dt.getTime()) && dt.toISOString().slice(0, 10) === iso ? iso : null;
 }
 
+// A range of whole dates: start and nights together, read from both ends.
+// "May 20 to 25, 2026", "May 28 - June 2 2026", "20-25 May 2026",
+// "2026-05-20 to 2026-05-25". The year may be given once, at the end. Returns
+// null when the words hold no range, and { start: null, nights: null } when
+// they hold one this page cannot trust (the end before the start, a day that
+// does not exist, longer than TripDeputy plans): a range read wrong is worse
+// than none, so its end is never taken for the start either.
+const SEP = '\\s*(?:-|to|through|thru|until|till)\\s*';
+const ORD = '(?:st|nd|rd|th)?';
+const MON = MONTHS.map((x) => x.slice(0, 3)).join('|');
+const monthNo = (w) => MONTHS.findIndex((x) => x.startsWith(w)) + 1;
+const RANGES = [
+  [new RegExp(`\\b(\\d{4})-(\\d{2})-(\\d{2})${SEP}(\\d{4})-(\\d{2})-(\\d{2})\\b`),
+    (m) => [[+m[1], +m[2], +m[3]], [+m[4], +m[5], +m[6]]]],
+  [new RegExp(`\\b(${MON})[a-z]*\\.?\\s+(\\d{1,2})${ORD}(?:,?\\s+(\\d{4}))?${SEP}(?:(${MON})[a-z]*\\.?\\s+)?(\\d{1,2})${ORD},?\\s+(\\d{4})\\b`),
+    (m) => [[+(m[3] || m[6]), monthNo(m[1]), +m[2]], [+m[6], monthNo(m[4] || m[1]), +m[5]]]],
+  [new RegExp(`\\b(\\d{1,2})${ORD}(?:\\s+(${MON})[a-z]*\\.?)?(?:,?\\s+(\\d{4}))?${SEP}(\\d{1,2})${ORD}\\s+(${MON})[a-z]*\\.?,?\\s+(\\d{4})\\b`),
+    (m) => [[+(m[3] || m[6]), monthNo(m[2] || m[5]), +m[1]], [+m[6], monthNo(m[5]), +m[4]]]],
+];
+const DAY_MS = 86400000;
+export function readRange(when) {
+  const t = String(when || '').toLowerCase().replace(/[\u2013\u2014]/g, '-');
+  for (const [re, ends] of RANGES) {
+    const m = re.exec(t);
+    if (!m) continue;
+    const [a, b] = ends(m).map((d) => validDate(...d));
+    const nights = a && b ? Math.round((Date.parse(b) - Date.parse(a)) / DAY_MS) : -1;
+    if (nights < 0 || nights > 60) return { start: null, nights: null };
+    return { start: a, nights };
+  }
+  return null;
+}
+
+// ------------------------------------------------------------ who's going
+
+// Whether the words about who is going name children. TripDeputy's kids flag
+// adds the kid packing and bookings, so it is set only on a plain word for a
+// child, and never when the words say there are none.
+export function readKids(who) {
+  const t = String(who || '').toLowerCase();
+  if (/\b(?:no|without|zero|0)\s+(?:kids?|children|child|little ones)\b|\bkid[- ]?free\b|\badults?[- ]only\b|\bchild[- ]?free\b/.test(t)) return false;
+  return /\b(?:kids?|children|child|toddlers?|bab(?:y|ies)|infants?|little ones|grand(?:kids?|children))\b/.test(t);
+}
+
 // ------------------------------------------------------------ to TripDeputy
 
 // The trip TripDeputy will open, and a plain account of what it could not
 // carry, for the page to say before the visitor leaves.
 export function toTripDeputy(brief) {
   const b = normalizeBrief(brief);
-  const nights = readNights(b.when);
-  const startDate = readStart(b.when);
+  const range = readRange(b.when);
+  const nights = range ? range.nights : readNights(b.when);
+  const startDate = range ? range.start : readStart(b.when);
   const trip = {
     v: TD_SCHEMA,
     destination: b.destination,
@@ -129,7 +174,7 @@ export function toTripDeputy(brief) {
     budget: b.budget,
     pace: b.pace,
     interests: b.interests,
-    kids: b.interests.includes('kids'),
+    kids: b.interests.includes('kids') || readKids(b.who),
   };
   if (nights !== null) trip.nights = Math.min(60, nights);
   if (startDate) trip.startDate = startDate;
@@ -143,6 +188,33 @@ export function toTripDeputy(brief) {
   if (!b.when) notes.push('No length given, so TripDeputy starts at its usual length. Change it there.');
   if (b.when && !startDate) notes.push('No exact start date, so the plan has no dates yet. Add one there when you know it.');
   return { trip, notes };
+}
+
+// What the hand-off card shows after Build: the three things TripDeputy
+// opens already filled in, said the way TripDeputy will hold them, and what
+// it will still ask for. Words only; the link itself is tripDeputyLink's.
+export function handoffSummary(brief) {
+  const b = normalizeBrief(brief);
+  const { trip } = toTripDeputy(b);
+  const dateText = (iso) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    return `${MONTHS[m - 1][0].toUpperCase()}${MONTHS[m - 1].slice(1)} ${d}, ${y}`;
+  };
+  const nightsText = (n) => (n === 0 ? 'a day trip' : `${n} night${n === 1 ? '' : 's'}`);
+  let when = '';
+  if (trip.startDate && Number.isInteger(trip.nights)) when = `${nightsText(trip.nights)} from ${dateText(trip.startDate)}`;
+  else if (Number.isInteger(trip.nights)) when = nightsText(trip.nights);
+  else if (trip.startDate) when = `from ${dateText(trip.startDate)}`;
+  const rows = [];
+  if (b.destination) rows.push(['Where', b.destination]);
+  if (when) rows.push(['When', when]);
+  if (b.who) rows.push(["Who's going", trip.kids ? `${b.who} (kids' packing added)` : b.who]);
+  const asks = [];
+  if (!b.destination) asks.push('where you are going');
+  if (!trip.startDate) asks.push('your dates');
+  if (!Number.isInteger(trip.nights)) asks.push('how many nights');
+  if (!b.who) asks.push("who's going");
+  return { rows, asks };
 }
 
 function toBase64Url(bytes) {
