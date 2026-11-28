@@ -2,6 +2,8 @@
 // out. Pure functions with no DOM, so tests/prompt.test.mjs can pin every
 // branch. The page (tool/planner.js) reads the form and renders the result.
 
+import { languageFor, paceIn, tagIn } from './languages.js';
+
 // The interest chips, in the order the page shows them. brief.js maps the
 // same labels to TripDeputy's interest keys; tests/prompt.test.mjs checks
 // the two lists agree.
@@ -35,9 +37,13 @@ const clean = (s) => (typeof s === 'string' ? s.trim() : '');
 // answers: { destination, when, who, budget, pace, interests: string[], constraints }.
 // Anything missing or blank falls back to DEFAULTS. pace is the select's text
 // as shown; the page always has one chosen, so it has no default of its own.
-export function buildPrompt(answers = {}) {
+// language is a code from languages.js (es, fr, de); missing, 'en' or unknown
+// builds the English request, unchanged.
+export function buildPrompt(answers = {}, language) {
   const a = answers || {};
   const interests = (Array.isArray(a.interests) ? a.interests : []).map(clean).filter(Boolean);
+  const lang = languageFor(language);
+  if (lang) return buildIn(lang, a, interests);
   return 'You are an experienced travel planner. Build me a day-by-day itinerary.\n\n'
     + `Destination: ${clean(a.destination) || DEFAULTS.destination}\n`
     + `Dates/length: ${clean(a.when) || DEFAULTS.when}\n`
@@ -55,6 +61,25 @@ export function buildPrompt(answers = {}) {
     + 'Keep it realistic on travel time. Flag anything that needs a reservation or a visa.';
 }
 
+// The request in another language. The visitor's own words stay as typed;
+// only the request's words are translated.
+function buildIn(lang, a, interests) {
+  const sep = lang.sep || ': ';
+  const line = (k, v) => `${lang.labels[k]}${sep}${v}\n`;
+  const pace = clean(a.pace);
+  return `${lang.intro}\n\n`
+    + line('destination', clean(a.destination) || lang.defaults.destination)
+    + line('when', clean(a.when) || lang.defaults.when)
+    + line('who', clean(a.who) || lang.defaults.who)
+    + line('budget', clean(a.budget) || lang.defaults.budget)
+    + line('pace', paceIn(lang, pace))
+    + line('interests', interests.map((t) => tagIn(lang, t)).join(', ') || lang.defaults.interests)
+    + line('constraints', clean(a.constraints) || lang.defaults.constraints)
+    + `\n${lang.asks}\n`
+    + lang.items.map((t, i) => `${i + 1}) ${t}\n`).join('')
+    + `${lang.closing}\n${lang.answerIn}`;
+}
+
 // Text to put inside HTML. The request holds whatever the visitor typed, so
 // every character with a meaning in markup is escaped, not only "<".
 export function escapeHtml(s) {
@@ -63,9 +88,12 @@ export function escapeHtml(s) {
 
 // The result panel's markup for a request. The heading takes focus after a
 // Build press (tabindex -1), so keyboard and screen-reader users land on it.
-export function resultHtml(prompt) {
+// A request in another language is marked with its lang, so a screen reader
+// reads it in that voice; English stays unmarked, as the page is English.
+export function resultHtml(prompt, language) {
+  const lang = languageFor(language) ? ` lang="${escapeHtml(language.trim().toLowerCase())}"` : '';
   return '<h2 id="out-h" tabindex="-1">Paste this into any AI</h2>'
-    + `<pre>${escapeHtml(prompt)}</pre>`
+    + `<pre${lang}>${escapeHtml(prompt)}</pre>`
     + '<button type="button" class="copy" id="cp">Copy the request</button>'
     + '<p class="copy-status" id="cp-status" role="status" aria-live="polite"></p>'
     + '<h2 class="sub">Booking checklist</h2>'

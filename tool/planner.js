@@ -2,6 +2,8 @@
 // example and Clear. The request text comes from prompt.js. feeder.js loads
 // after this file and reads the same form through the DOM.
 import { TAGS, buildPrompt, resultHtml, scrollOptions } from './prompt.js';
+import { LANGUAGES } from './languages.js';
+import { languageOn } from './flags.js';
 
 const $ = (id) => document.getElementById(id);
 const tc = $('tags');
@@ -39,10 +41,23 @@ function answers() {
   };
 }
 
+// The output language selector, behind its flag (tool/flags.js). While it is
+// off the select stays hidden and empty, so every request is English.
+const langOn = languageOn(location);
+if (langOn) {
+  const sel = $('lang');
+  const opt = (value, text) => { const o = document.createElement('option'); o.value = value; o.lang = value; o.textContent = text; sel.appendChild(o); };
+  opt('en', 'English');
+  for (const [code, l] of Object.entries(LANGUAGES)) opt(code, l.name);
+  $('lang-wrap').hidden = false;
+  sel.onchange = () => { if ($('out').classList.contains('on')) build(true); };
+}
+
 function build(quiet) {
-  const prompt = buildPrompt(answers());
+  const language = langOn ? $('lang').value : 'en';
+  const prompt = buildPrompt(answers(), language);
   const o = $('out');
-  o.innerHTML = resultHtml(prompt);
+  o.innerHTML = resultHtml(prompt, language);
   o.classList.add('on');
   if (!quiet) {
     o.scrollIntoView(scrollOptions(reduceMotion()));

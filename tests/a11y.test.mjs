@@ -20,7 +20,8 @@ try { axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'
 const skip = !chromium ? 'playwright is not installed here' : !axeSource ? 'axe-core is not installed (run npm install)' : false;
 
 // Every page this repository serves. A new page goes here, or it is untested.
-const ROUTES = ['/', '/tool/'];
+// /tool/?lang=1 is the page with the output language selector showing (hq#1762).
+const ROUTES = ['/', '/tool/', '/tool/?lang=1'];
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1280, height: 900 }];
 const SCHEMES = ['light', 'dark'];
 // WCAG 2.0, 2.1 and 2.2, levels A and AA.
@@ -67,6 +68,13 @@ const report = (v) => v.map((x) => `${x.impact} ${x.id}: ${x.nodes.join(', ')}`)
 // the load panel open and an error showing, and after a fresh Build.
 const STATES = {
   '/': [['as opened', async () => {}]],
+  '/tool/?lang=1': [
+    ['as opened, with the selector showing', async () => {}],
+    ['after Build in French', async (page) => {
+      await page.selectOption('#lang', 'fr');
+      await page.click('#go');
+    }],
+  ],
   '/tool/': [
     ['as opened, with the example', async () => {}],
     ['after Clear', async (page) => { await page.click('#clear'); }],
