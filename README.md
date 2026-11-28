@@ -57,3 +57,17 @@ first. `tests/page.test.mjs` drives the page in Chromium when the `playwright` p
 
 ## License
 MIT, see [LICENSE](LICENSE).
+
+## Tests and accessibility (2026-11-28, hq#1623)
+
+Run `npm install` once (it fetches only `axe-core`, pinned), then `npm test`. `npm run coverage`
+holds `tool/prompt.js` at 90% or more of lines, branches and functions.
+
+- `tests/prompt.test.mjs` covers the request builder, `tool/prompt.js`, which the page's script
+  (`tool/planner.js`) calls. A golden test pins the worked example's request character for
+  character, so a wording change is a deliberate one.
+- `tests/a11y.test.mjs` runs axe-core (WCAG 2.0, 2.1 and 2.2, A and AA) on every route at 390 and
+  1280px, light and dark, in each state a visitor reaches (as opened, after Clear, the load panel
+  with an error, after Build). It also checks labels, the chips' `aria-pressed`, Tab order, focus
+  moving to the result after Build, the Copy status, and reduced motion. A new page goes into
+  `ROUTES` there.
