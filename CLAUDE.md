@@ -48,3 +48,12 @@ In-flight task state is separate: it lives in `.claude/state/handoff.md`, writte
 the test. A new page joins `ROUTES` there. The request text lives in `tool/prompt.js` and is pinned
 by a golden test in `tests/prompt.test.mjs`. Ochre is not a text color on the light paper (2.6:1);
 error text uses `--warn`.
+
+## Output language (hq#1762, 2026-11-28)
+
+`tool/languages.js` translates only the request's own words (es, fr, de); the visitor's words are
+never translated. A pace is matched by its position in `PACES`, which a test holds to the page's
+`<select id="pace">`, so a reworded pace option must be reworded there too. A new chip needs an
+entry in every language table, or the "table is whole" test fails. The selector is off on the live
+site (`LANGUAGE_ON` in `tool/flags.js`); turning it on is Michael's call, because the maintenance
+rule above says new features belong in TripDeputy.

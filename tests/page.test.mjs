@@ -38,14 +38,14 @@ before(async () => {
 });
 after(async () => { if (browser) await browser.close(); if (server) server.close(); });
 
-async function openPage() {
+async function openPage(query = '') {
   const ctx = await browser.newContext({ acceptDownloads: true });
   const page = await ctx.newPage();
   const errors = [];
   const sent = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('request', (r) => { if (!r.url().startsWith(base)) sent.push(r.url()); });
-  await page.goto(`${base}/tool/`);
+  await page.goto(`${base}/tool/${query}`);
   await page.waitForFunction(() => document.getElementById('td-open').href.includes('#trip='));
   return { page, ctx, errors, sent };
 }
@@ -99,6 +99,8 @@ test('save the answers to a file, change them, and load the file back', { skip }
   await page.click('#clear');
   await page.click('summary');
   await page.setInputFiles('#brief-file', file);
+  // The file is read asynchronously; wait for the page to say it is done.
+  await page.waitForFunction(() => /Filled in from/.test(document.getElementById('brief-status').textContent));
   assert.match(await page.textContent('#brief-status'), /Filled in from lisbon-portugal-brief\.json/);
   assert.equal(await page.inputValue('#dest'), 'Lisbon, Portugal');
   assert.equal(await page.inputValue('#who'), 'three friends');
@@ -150,5 +152,31 @@ test('on a phone the new controls fit the screen', { skip }, async () => {
     const box = await page.locator(sel).boundingBox();
     assert.ok(box.x >= 0 && box.x + box.width <= 375, `${sel} is off screen`);
   }
+  await ctx.close();
+});
+
+test('the language selector is hidden without its flag, and the request stays English', { skip }, async () => {
+  const { page, ctx, errors } = await openPage();
+  assert.equal(await page.isVisible('#lang'), false);
+  await page.click('#go');
+  assert.match(await page.textContent('#out pre'), /^You are an experienced travel planner\./);
+  assert.equal(await page.getAttribute('#out pre', 'lang'), null);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('on a preview with ?lang=1, picking Deutsch rebuilds the request in German', { skip }, async () => {
+  const { page, ctx, errors, sent } = await openPage('?lang=1');
+  assert.equal(await page.isVisible('#lang'), true);
+  assert.deepEqual(await page.$$eval('#lang option', (os) => os.map((o) => o.value)), ['en', 'es', 'fr', 'de']);
+  await page.click('#go');
+  await page.selectOption('#lang', 'de');
+  const text = await page.textContent('#out pre');
+  assert.match(text, /^Du bist ein erfahrener Reiseplaner\./);
+  assert.match(text, /Reiseziel: Lisbon, Portugal/);
+  assert.match(text, /Schreibe deine gesamte Antwort auf Deutsch\.$/);
+  assert.equal(await page.getAttribute('#out pre', 'lang'), 'de');
+  assert.deepEqual(errors, []);
+  assert.deepEqual(sent, []);
   await ctx.close();
 });
