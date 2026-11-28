@@ -56,4 +56,4 @@ never translated. A pace is matched by its position in `PACES`, which a test hol
 `<select id="pace">`, so a reworded pace option must be reworded there too. A new chip needs an
 entry in every language table, or the "table is whole" test fails. The selector is off on the live
 site (`LANGUAGE_ON` in `tool/flags.js`); turning it on is Michael's call, because the maintenance
-rule above says new features belong in TripDeputy.
+rule in README.md says new features belong in TripDeputy.
