@@ -68,6 +68,21 @@ nothing new. A preview (localhost, 127.0.0.1 or a `*.pages.dev` branch preview) 
 `?lang=1`. Tests: `tests/languages.test.mjs` (a golden per language, fallbacks, the flag),
 two browser tests in `tests/page.test.mjs`, and `/tool/?lang=1` in the axe guard.
 
+## Saved requests (hq#1763, 2026-11-28, off)
+
+A visitor can save the answers behind a request in this browser, open one again to edit it
+(Save changes replaces it), duplicate it as the start of another, and delete it. `tool/saved.js`
+does the storage over `localStorage` key `tp.saved.v1`: newest first, up to 20, each answer cut at
+500 characters, only known fields kept. When the browser is full it drops the oldest entries until
+the new one fits and says how many went; if even that fails, or storage is blocked (some private
+windows), nothing is lost and the page says to copy the text instead.
+
+Behind `SAVED_ON` in `tool/flags.js`, `false`: the live page shows nothing, writes nothing, and
+still says "Private; nothing is saved or sent." A preview shows it with `?saved=1`, and the line
+becomes "nothing is sent, and anything you choose to save stays in this browser." Tests:
+`tests/saved.test.mjs` (a fake storage that is full, blocked or corrupt), two browser tests, and
+`/tool/?lang=1&saved=1` in the axe guard.
+
 ## License
 MIT, see [LICENSE](LICENSE).
 

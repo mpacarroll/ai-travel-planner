@@ -180,3 +180,56 @@ test('on a preview with ?lang=1, picking Deutsch rebuilds the request in German'
   assert.deepEqual(sent, []);
   await ctx.close();
 });
+
+test('without its flag the saved section is hidden and the page writes nothing to storage', { skip }, async () => {
+  const { page, ctx, errors } = await openPage();
+  assert.equal(await page.isVisible('#saved-wrap'), false);
+  await page.click('#go');
+  assert.equal(await page.evaluate(() => localStorage.length), 0);
+  assert.equal(await page.textContent('#privacy-line'), 'Private; nothing is saved or sent.');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('on a preview with ?saved=1: save, edit, duplicate and delete, kept across a reload', { skip }, async () => {
+  const { page, ctx, errors, sent } = await openPage('?saved=1&lang=1');
+  assert.match(await page.textContent('#privacy-line'), /stays in this browser/);
+  await page.click('#saved-save');
+  assert.equal(await page.textContent('#saved-status'), 'Saved in this browser.');
+  assert.equal(await page.textContent('#saved-save'), 'Save changes');
+  assert.deepEqual(await page.$$eval('#saved-list .saved-title', (t) => t.map((x) => x.textContent)), ['Lisbon, Portugal, 5 days in late May']);
+
+  // Editing the same request saves over it.
+  await page.fill('#who', 'three friends');
+  await page.selectOption('#lang', 'fr');
+  await page.click('#saved-save');
+  assert.equal(await page.locator('#saved-list li').count(), 1);
+
+  // Start a new one and save it alongside.
+  await page.click('#saved-new');
+  await page.fill('#dest', 'Kyoto');
+  await page.fill('#when', '');
+  await page.click('#saved-save');
+  assert.deepEqual(await page.$$eval('#saved-list .saved-title', (t) => t.map((x) => x.textContent)), ['Kyoto', 'Lisbon, Portugal, 5 days in late May']);
+
+  // Reload: both are still there. Edit Lisbon: the form, chips, language and request follow.
+  await page.reload();
+  await page.click('#saved-list li:nth-child(2) button:text-is("Edit")');
+  assert.equal(await page.inputValue('#dest'), 'Lisbon, Portugal');
+  assert.equal(await page.inputValue('#who'), 'three friends');
+  assert.equal(await page.inputValue('#lang'), 'fr');
+  assert.deepEqual(await page.$$eval('#tags .chip.on', (cs) => cs.map((c) => c.dataset.tag)), ['Food & markets', 'History & museums', 'Nature & hikes']);
+  assert.match(await page.textContent('#out pre'), /Voyageurs : three friends/);
+  assert.match(await page.getAttribute('#td-open', 'href'), /#trip=/);
+
+  // Duplicate Lisbon, then delete the original.
+  await page.click('button[aria-label="Duplicate Lisbon, Portugal, 5 days in late May"]');
+  assert.equal(await page.locator('#saved-list li').count(), 3);
+  assert.match(await page.textContent('#saved-list li:first-child .saved-title'), /^Lisbon, Portugal \(copy\)/);
+  await page.click('button[aria-label="Delete Lisbon, Portugal, 5 days in late May"]');
+  assert.equal(await page.locator('#saved-list li').count(), 2);
+  assert.equal(await page.textContent('#saved-save'), 'Save this request');
+  assert.deepEqual(errors, []);
+  assert.deepEqual(sent, []);
+  await ctx.close();
+});

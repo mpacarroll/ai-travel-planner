@@ -18,3 +18,12 @@ export function languageOn(loc, on = LANGUAGE_ON) {
   if (!loc || !isPreviewHost(loc.hostname)) return false;
   return new URLSearchParams(loc.search || '').get('lang') === '1';
 }
+
+// Saved requests in this browser (hq#1763). Preview: add ?saved=1.
+export const SAVED_ON = false;
+
+export function savedOn(loc, on = SAVED_ON) {
+  if (on) return true;
+  if (!loc || !isPreviewHost(loc.hostname)) return false;
+  return new URLSearchParams(loc.search || '').get('saved') === '1';
+}
