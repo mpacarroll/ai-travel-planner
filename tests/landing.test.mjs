@@ -197,6 +197,32 @@ test('the committed tree matches the flag in landing/flags.json', () => {
   }
 });
 
+// Claims the SEO review (hq#1622) ruled out: accounts, routing or drive
+// times, grouping by area, group-trip or shared-trip features, and where
+// TripDeputy keeps a trip. The free tool cannot promise them, and on these
+// pages they read as TripDeputy claims.
+const FORBIDDEN = [
+  /\bno account\b/i, /\baccounts?\b/i, /\bsign[- ]?up\b/i,
+  /\bhonest driving\b/i, /\bdriving times\b/i, /\bdraft a route\b/i,
+  /\bby neighborhood\b/i, /\bgroup the days\b/i,
+  /\bgroup trip planner\b/i, /\bgroup trip with\b/i, /\bsees the same (trip|plan)\b/i,
+  /\bsplit them among\b/i, /\bstays in your browser\b/i,
+];
+test('no page makes a claim the SEO review ruled out', () => {
+  const dir = copySite();
+  build({ dir, on: true });
+  for (const p of PAGES) {
+    const html = fs.readFileSync(path.join(dir, LANDING_DIR, p.slug, 'index.html'), 'utf8');
+    const text = unescape(html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' '));
+    const ld = jsonLd(html).map((j) => JSON.stringify(j)).join(' ');
+    for (const re of FORBIDDEN) {
+      assert.doesNotMatch(text, re, `${p.slug}: page text matches ${re}`);
+      assert.doesNotMatch(ld, re, `${p.slug}: JSON-LD matches ${re}`);
+      assert.doesNotMatch(`${p.title} ${p.description}`, re, `${p.slug}: title or description matches ${re}`);
+    }
+  }
+});
+
 test('the flag defaults off', () => {
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'landing', 'flags.json'), 'utf8')).landingPages, false);
 });
@@ -223,8 +249,9 @@ test('flag on, in Chromium: "Start the Trip Planner" fills the form, and the pag
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
-  const browser = await chromium.launch();
+  let browser;
   try {
+    browser = await chromium.launch();
     const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
     const sent = [];
     const errors = [];
@@ -246,7 +273,7 @@ test('flag on, in Chromium: "Start the Trip Planner" fills the form, and the pag
     assert.deepEqual(sent, [], 'a landing page or the tool sent a request off the site');
     assert.deepEqual(errors, []);
   } finally {
-    await browser.close();
+    if (browser) await browser.close();
     server.close();
   }
 });

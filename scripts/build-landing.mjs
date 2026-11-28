@@ -172,7 +172,7 @@ export function renderPage(p) {
   </header>
 
   <a class="cta" href="${esc(toolLink(p))}" data-starter="${esc(p.slug)}">Start the Trip Planner with these answers</a>
-  <p class="free">Free. No account, nothing saved or sent. You paste the request into the AI you already use.</p>
+  <p class="free">Free. Nothing is saved or sent. You paste the request into the AI you already use.</p>
   <dl class="starter" aria-label="Starter answers">
     <dt>Who's going</dt><dd>${esc(s.who)}</dd>
     <dt>How long</dt><dd>${esc(s.when)}</dd>
@@ -193,7 +193,7 @@ ${p.faq.map(([q, a]) => `    <dt>${esc(q)}</dt>\n    <dd>${esc(a)}</dd>`).join('
 
   <section class="td" aria-labelledby="td-h">
     <h2 id="td-h">Planning over weeks, not minutes?</h2>
-    <p><a href="${TRIPDEPUTY_HOME}" rel="noopener">TripDeputy</a> is the full version of this planner. Send it links and ideas as you find them, and it builds the day-by-day plan, the packing list and booking reminders. It has a free tier, and your trip stays in your browser.</p>
+    <p><a href="${TRIPDEPUTY_HOME}" rel="noopener">TripDeputy</a> is the full version of this planner. Send it links and ideas as you find them, and it builds the day-by-day plan, the packing list and booking reminders. It is free to start.</p>
     <p><a class="td-open" href="${esc(tripDeputyLink(p))}" rel="noopener">Open these answers in TripDeputy</a></p>
   </section>
 

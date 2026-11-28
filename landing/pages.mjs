@@ -24,7 +24,7 @@ export const PAGES = [
     group: 'travelers',
     intent: 'AI trip planner for families with kids',
     title: 'AI Trip Planner for Families with Kids, Free',
-    description: 'Plan a family trip around nap times, short legs and kid-sized days. Free, no account. Get a day-by-day request any AI turns into an itinerary.',
+    description: 'Plan a family trip around nap times, short legs and kid-sized days. Free, nothing saved. Get a day-by-day request any AI turns into an itinerary.',
     h1: 'An AI trip planner for families with kids',
     lede: 'Kids change the math of a trip. Fewer stops a day, earlier dinners, a pool or a playground within reach. Tell the planner who is coming and it asks the AI for days that fit them.',
     tips: [
@@ -37,7 +37,7 @@ export const PAGES = [
     faq: [
       ['Can an AI plan a trip with kids?', 'Yes, if you tell it the ages and the limits. The Trip Planner turns your answers into a request that says both, so the itinerary leaves room for meals, rests and slow walks.'],
       ['How many activities a day work with children?', 'Two is a good default: one in the morning and one lighter one later. The Relaxed pace asks the AI for exactly that kind of day.'],
-      ['Is the family trip planner free?', 'Yes. The Trip Planner is free, needs no account, and saves nothing. You copy the request into whichever AI you already use.'],
+      ['Is the family trip planner free?', 'Yes. The Trip Planner is free and saves nothing. You copy the request into whichever AI you already use.'],
     ],
   },
   {
@@ -66,7 +66,7 @@ export const PAGES = [
     group: 'travelers',
     intent: 'AI trip planner for a family trip with teenagers',
     title: 'AI Trip Planner for a Family Trip with Teenagers',
-    description: 'Plan a trip teens want to be on: a say in the plan, free time and a few big moments. Free planner, no sign-up, works with any AI.',
+    description: 'Plan a trip teens want to be on: a say in the plan, free time and a few big moments. Free planner that works with any AI.',
     h1: 'A trip planner for families with teenagers',
     lede: 'Teenagers will go along with almost any trip they helped choose. Fill the planner in together and let them pick the interests.',
     tips: [
@@ -100,7 +100,7 @@ export const PAGES = [
     faq: [
       ['How do couples plan a trip they both like?', 'Each person picks interests, you agree on a pace, and the AI is asked to mix both into every day. The planner writes that request for you.'],
       ['Is this good for an anniversary trip?', 'Yes. Mention the anniversary in "Anything to work around" and the request asks for one special evening.'],
-      ['Do we both need accounts?', 'No. There are no accounts. One of you fills it in and you can share the saved answers file or the TripDeputy link.'],
+      ['Do we both need to fill it in?', 'No. One of you fills it in, saves the answers as a file and sends it to the other to change.'],
     ],
   },
   {
@@ -108,7 +108,7 @@ export const PAGES = [
     group: 'travelers',
     intent: 'AI honeymoon planner',
     title: 'AI Honeymoon Planner: A Calm, Day-by-Day Plan',
-    description: 'Plan a honeymoon after the wedding rush: slow days, one or two big moments, and no logistics stress. Free AI honeymoon planner, no account.',
+    description: 'Plan a honeymoon after the wedding rush: slow days, one or two big moments, and no logistics stress. A free AI honeymoon planner.',
     h1: 'An AI honeymoon planner for the trip after the wedding',
     lede: 'After months of wedding planning, the honeymoon should plan itself. Give the planner the rough shape and let the AI do the detail.',
     tips: [
@@ -129,7 +129,7 @@ export const PAGES = [
     group: 'travelers',
     intent: 'AI trip planner for solo travelers',
     title: 'AI Trip Planner for Solo Travelers',
-    description: 'Plan a solo trip with walkable neighborhoods, easy evenings and your own pace. Free planner that writes a request for any AI. No sign-up.',
+    description: 'Plan a solo trip with walkable neighborhoods, easy evenings and your own pace. A free planner that writes a request for any AI.',
     h1: 'An AI trip planner for traveling solo',
     lede: 'Traveling alone means every choice is yours, and so is every bit of planning. Let the planner ask the questions, then pick only what you like.',
     tips: [
@@ -150,7 +150,7 @@ export const PAGES = [
     group: 'travelers',
     intent: 'AI trip planner for seniors and retirees',
     title: 'AI Trip Planner for Seniors and Retirees',
-    description: 'Plan an unhurried trip with fewer stairs, good seats and rest in the afternoon. A free, plain planner for retirees. Nothing to sign up for.',
+    description: 'Plan an unhurried trip with fewer stairs, good seats and rest in the afternoon. A free, plain planner for retirees that works with any AI.',
     h1: 'A plain, free trip planner for seniors and retirees',
     lede: 'Retirement is the time to travel slowly. Seven plain questions, then a request you paste into any AI for a calm day-by-day plan.',
     tips: [
@@ -163,7 +163,7 @@ export const PAGES = [
     faq: [
       ['Is this planner easy to use if I am not good with computers?', 'Yes. It is one page with seven questions and a button. It writes the words for you to copy into an AI assistant.'],
       ['Can the plan avoid lots of walking and stairs?', 'Yes. Say how much walking suits you in "Anything to work around" and the request asks for it.'],
-      ['Does it cost anything?', 'No. The Trip Planner is free, with no account and nothing saved.'],
+      ['Does it cost anything?', 'No. The Trip Planner is free and saves nothing.'],
     ],
   },
   {
@@ -183,28 +183,28 @@ export const PAGES = [
     starter: { who: '9 people, ages 3 to 78, three generations', when: 'a week', budget: 'moderate', pace: 'relaxed', interests: ['kids', 'nature', 'food'], constraints: 'shared mornings, split afternoons; one group dinner a day; limited walking for grandparents' },
     faq: [
       ['How do you plan a trip for three generations?', 'Plan shared mornings, give each group its own afternoon, and meet for dinner. The planner\'s request asks the AI for that shape.'],
-      ['Can the AI account for both toddlers and grandparents?', 'Yes, when it knows the ages and limits. Write both into the answers and they go into the request.'],
+      ['Can the AI plan for both toddlers and grandparents?', 'Yes, when it knows the ages and limits. Write both into the answers and they go into the request.'],
       ['How do I share the plan with the family?', 'Open it in TripDeputy from the planner and share the trip from there, or save the answers as a file and send it around.'],
     ],
   },
   {
     slug: 'friends-group',
     group: 'travelers',
-    intent: 'AI trip planner for a group of friends',
-    title: 'AI Trip Planner for a Group Trip with Friends',
-    description: 'Plan a friends trip without the endless group chat: one set of answers, one plan, room for everyone. Free AI group trip planner.',
-    h1: 'An AI trip planner for a group of friends',
+    intent: 'AI trip planner for friends',
+    title: 'AI Trip Planner for a Trip with Friends',
+    description: 'Plan a friends trip without the endless group chat: one set of answers, one plan, room for everyone. A free AI friends trip planner.',
+    h1: 'An AI trip planner for a trip with friends',
     lede: 'Group chats are great at ideas and terrible at decisions. Collect the answers once, let the AI draft the plan, and argue about the draft instead of the blank page.',
     tips: [
       'Put the head count and the budget range in. "6 friends, $800 to $1,200 each" stops the plan drifting to the top of the range.',
       'Ask for a few optional activities each day so people can split up without anyone missing out.',
-      'Note who is driving or who is flying in late. The first day is where group trips usually go wrong.',
-      'Share the TripDeputy link with the group so everyone sees the same trip.',
+      'Note who is driving or who is flying in late. The first day is where trips with friends usually go wrong.',
+      'Save the answers as a file and send it round, so everyone reacts to the same answers.',
     ],
     starter: { who: '6 friends in our 30s', when: 'a long weekend', budget: '$800 to $1,200 each', pace: 'balanced', interests: ['food', 'nightlife', 'nature'], constraints: 'two people arrive late on day one; optional activities each day' },
     faq: [
       ['How do you plan a trip with a group of friends?', 'Agree on dates, budget and pace first, then draft a plan everyone can react to. The planner gets you from answers to a draft in a few minutes.'],
-      ['Can everyone see the plan?', 'Open the trip in TripDeputy and share the link, or save the answers file and send it to the group.'],
+      ['How do we all weigh in?', 'Save the answers as a file and send it to your friends. Anyone can load it, change it and send it back.'],
       ['Can the AI handle different budgets in one group?', 'Give it a range per person and it can suggest a cheaper and a pricier option for meals and activities.'],
     ],
   },
@@ -213,7 +213,7 @@ export const PAGES = [
     group: 'travelers',
     intent: 'AI trip planner for students',
     title: 'AI Trip Planner for Students on a Budget',
-    description: 'Plan a student trip on a tight budget: hostels, free museum days, cheap eats and trains. A free AI trip planner with no sign-up.',
+    description: 'Plan a student trip on a tight budget: hostels, free museum days, cheap eats and trains. A free AI trip planner for students.',
     h1: 'A student trip planner that respects a tight budget',
     lede: 'A student budget is a design constraint, not a reason to stay home. Give the planner the real number and the AI plans to it.',
     tips: [
@@ -225,7 +225,7 @@ export const PAGES = [
     starter: { who: '2 college students', when: '10 days', budget: '$60 a day each including the bed', pace: 'packed', interests: ['history', 'nightlife', 'food'], constraints: 'hostels; trains not flights; free museum days' },
     faq: [
       ['Can AI plan a cheap trip for students?', 'Yes. Give it a daily budget and it can plan hostels, free sights and cheap food. Always check current prices before you book.'],
-      ['Is the planner free?', 'Yes. No account, no ads, nothing saved.'],
+      ['Is the planner free?', 'Yes. No ads and nothing saved.'],
       ['Can I plan a multi-city trip?', 'Write the cities in "Where to?" or leave it blank for suggestions. TripDeputy can hold the trip as you add links and bookings.'],
     ],
   },
@@ -268,7 +268,7 @@ export const PAGES = [
     faq: [
       ['Can AI find dog-friendly places?', 'It can suggest them and tell you what to ask. Confirm pet rules directly with each place before you go.'],
       ['Is a road trip easier with a dog?', 'Usually. Write "driving" in the answers and the request asks for breaks and dog-friendly stops along the way.'],
-      ['Is there a cost?', 'No. The planner is free and needs no account.'],
+      ['Is there a cost?', 'No. The planner is free and saves nothing.'],
     ],
   },
   {
@@ -320,8 +320,8 @@ export const PAGES = [
     group: 'styles',
     intent: 'AI road trip planner',
     title: 'AI Road Trip Planner: Day-by-Day Driving Plan',
-    description: 'Plan a road trip with honest driving times, good overnight stops and something worth seeing every few hours. Free AI road trip planner.',
-    h1: 'An AI road trip planner with honest driving days',
+    description: 'Plan a road trip around your own daily driving limit, with overnight stops and something worth seeing every few hours. Free AI road trip planner.',
+    h1: 'An AI road trip planner built around your driving limit',
     lede: 'Most road trips go wrong on the map: too many miles in one day. Tell the planner how long you like to drive and the AI plans the stops to match.',
     tips: [
       'Set a daily limit, like "no more than 4 hours of driving a day". It is the single most useful line.',
@@ -331,7 +331,7 @@ export const PAGES = [
     ],
     starter: { who: '2 adults', when: '8 days', budget: 'moderate', pace: 'balanced', interests: ['nature', 'photo', 'offbeat'], constraints: 'no more than 4 hours of driving a day; one stop every 2 hours' },
     faq: [
-      ['Can AI plan a road trip route?', 'It can draft a route with overnight stops when it knows your start, end and daily driving limit. Check drive times on a map before you book.'],
+      ['Can AI help plan a road trip?', 'It can suggest overnight stops when you give it your start, end and daily driving limit. Check every drive time on a map before you book.'],
       ['How many hours a day should I drive on a road trip?', 'Many people enjoy three to five. Put your limit in the answers and the AI plans to it.'],
       ['Can I add stops as I find them?', 'Yes. Open the trip in TripDeputy and send it links to places as you find them.'],
     ],
@@ -375,7 +375,7 @@ export const PAGES = [
     faq: [
       ['Can AI help plan a trip on a budget?', 'Yes. A clear budget in the request lets it suggest cheaper stays, free sights and good-value food. Check current prices before booking.'],
       ['Is the budget planner free?', 'Yes. The Trip Planner is free, and TripDeputy has a free tier too.'],
-      ['Can it track what we spend?', 'The Trip Planner does not. TripDeputy can hold the trip\'s costs and split them among the group.'],
+      ['Can it track what we spend?', 'The Trip Planner does not. Ask the AI for a rough budget per person per day, and keep your own tally as you go.'],
     ],
   },
   {
@@ -425,7 +425,7 @@ export const PAGES = [
     group: 'styles',
     intent: 'AI beach vacation planner',
     title: 'AI Beach Vacation Planner: Sun, Rest and a Plan',
-    description: 'Plan a beach trip with slow mornings, the right beach for each day, and one or two outings. Free AI beach vacation planner, no account.',
+    description: 'Plan a beach trip with slow mornings, the right beach for each day, and one or two outings. A free AI beach vacation planner.',
     h1: 'An AI beach vacation planner',
     lede: 'A beach week needs less planning than a city, but a little goes a long way: which beach on which day, when to beat the heat, and one outing to break it up.',
     tips: [
@@ -438,7 +438,7 @@ export const PAGES = [
     faq: [
       ['Do I need an itinerary for a beach vacation?', 'A light one helps. The planner asks for loose days with one or two outings, not a schedule.'],
       ['Can the AI suggest beach destinations?', 'Leave "Where to?" blank and give the month. The request asks for options that suit the season.'],
-      ['Is it free?', 'Yes. No account and nothing saved.'],
+      ['Is it free?', 'Yes. Nothing is saved.'],
     ],
   },
   {
@@ -446,18 +446,18 @@ export const PAGES = [
     group: 'styles',
     intent: 'AI city break planner',
     title: 'AI City Break Planner: Three Days in a New City',
-    description: 'Plan a short city trip by neighborhood, so you walk more and ride less. Free AI city break planner that writes a request for any AI.',
-    h1: 'Plan a city break by neighborhood, with AI',
-    lede: 'The best short city trips group the days by neighborhood. The planner asks the AI for exactly that, so you spend the time looking around, not crossing town.',
+    description: 'Plan a short city trip that asks for one area at a time, so you walk more and ride less. Free AI city break planner that writes a request for any AI.',
+    h1: 'An AI city break planner for three days in town',
+    lede: 'Short city trips work best one area at a time. Write that into your answers and it goes into the request, so you spend the time looking around, not crossing town.',
     tips: [
-      'Ask for one neighborhood per half day. It is the easiest way to cut transit time.',
+      'Write "one area per half day" in the answers. It is the easiest way to cut transit time.',
       'Choose two must-sees and let the AI fill the rest around them.',
       'Book timed-entry tickets for the big museums ahead. The AI can tell you which ones need them.',
       'Stay central. On a short trip, location beats a bigger room.',
     ],
     starter: { who: '2 adults', when: '3 days', budget: 'moderate', pace: 'packed', interests: ['art', 'history', 'food'], constraints: 'one neighborhood per half day; two must-see museums; central stay' },
     faq: [
-      ['How do I plan a three-day city trip?', 'Pick two must-sees, group the rest by neighborhood, and stay central. The planner writes that request for the AI.'],
+      ['How do I plan a three-day city trip?', 'Pick two must-sees, stay central, and ask the AI to keep each half day in one area. Check the map before you commit.'],
       ['Which museums need tickets ahead?', 'Ask the AI to flag them, then book on each museum\'s official site.'],
       ['Can I plan more than one city?', 'Yes. Name the cities in "Where to?" and the length in plain words.'],
     ],
@@ -467,7 +467,7 @@ export const PAGES = [
     group: 'styles',
     intent: 'AI ski trip planner',
     title: 'AI Ski Trip Planner: Plan the Days Off the Lift Too',
-    description: 'Plan a ski trip around ability, lift tickets, rest days and what to do after the lifts close. Free AI ski trip planner, no sign-up.',
+    description: 'Plan a ski trip around ability, lift tickets, rest days and what to do after the lifts close. A free AI ski trip planner.',
     h1: 'A ski trip planner for the slopes and the evenings',
     lede: 'A ski trip is part logistics, part legs. Tell the planner who skis at what level, and the AI plans lessons, rest and the evenings.',
     tips: [
@@ -537,13 +537,13 @@ export const PAGES = [
       'Set a per-person budget the whole group agreed to. It keeps the weekend fair.',
       'Plan one big night, not three. A slow brunch after it is the part people remember fondly.',
       'Name what the guest of honor would never want, like a party bus or an early hike.',
-      'Share the TripDeputy link so everyone sees the same plan.',
+      'Save the answers as a file and send it to the group chat, so everyone reacts to the same draft.',
     ],
     starter: { who: '8 friends, one guest of honor', when: 'a long weekend', budget: '$600 each', pace: 'balanced', interests: ['nightlife', 'food', 'relax'], constraints: 'one big night only; slow brunch the morning after; one daytime activity' },
     faq: [
       ['How do I plan a bachelorette or bachelor trip?', 'Agree on a budget per person, pick the weekend, and draft a plan with one big night. The planner writes that request for the AI.'],
       ['Can AI suggest bach party destinations?', 'Leave "Where to?" blank and give the budget and season. The request asks for two or three options.'],
-      ['How do I share the plan with the group?', 'Open the trip in TripDeputy and share it, or save the answers as a file and send it to the group.'],
+      ['How do I share the plan with the group?', 'Save the answers as a file and send it to the group, or paste the AI\'s draft into the chat.'],
     ],
   },
 ];
