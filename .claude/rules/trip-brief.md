@@ -15,3 +15,7 @@ paths: ["tool/**", "tests/**"]
   imports ignore.
 - The link must refresh synchronously on a click in the form: a deferred
   refresh left it one chip behind, and the page test caught it.
+- The landing pages (`landing/pages.mjs`, `scripts/build-landing.mjs`)
+  reuse this format for their "Start with these answers" links. Never edit
+  `for/` or the sitemap by hand; change the copy and rerun the build, which
+  follows `landing/flags.json` (off on main).

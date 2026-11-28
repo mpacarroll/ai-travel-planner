@@ -57,3 +57,24 @@ first. `tests/page.test.mjs` drives the page in Chromium when the `playwright` p
 
 ## License
 MIT, see [LICENSE](LICENSE).
+
+## Landing pages by traveler and trip (hq#1622, flag off)
+
+25 pages for "AI trip planner for X" searches: 14 by who is going (families, toddlers, teens,
+couples, honeymooners, solo, seniors, three generations, friends, students, accessible travel,
+dogs, a first trip abroad, remote workers) and 11 by kind of trip (road trips, weekends, budget,
+national parks, food, beach, city breaks, ski, wedding guests, day trips, bach weekends). Each
+has its own title, description, tips and FAQ with FAQPage JSON-LD, a button that opens the Trip
+Planner with starter answers for that trip (a `#trip=` link, so nothing is sent), a link to
+TripDeputy, and four related pages. A hub at `for/` lists them all.
+
+- Copy lives in `landing/pages.mjs`; `node scripts/build-landing.mjs` renders it.
+- The flag is `landingPages` in `landing/flags.json`, **off**. Off, the build removes `for/`,
+  keeps `sitemap.xml` to the home page and the tool, and empties the home page's link block.
+  On (`--on`, or the flag set to true), it writes `for/`, adds all 26 URLs to the sitemap and
+  links six pages and the hub from the home page. GitHub Pages serves the repo as it is, so the
+  files that exist are the switch; a test fails if they disagree with the flag.
+- Going live is the owner's call: set the flag to true, run the build, commit what it writes.
+- Tests: `tests/landing.test.mjs` (uniqueness, copy overlap, house style, title and
+  description lengths, JSON-LD, sitemap, links, flag state, and a Chromium check that the
+  button fills the form and the page fits a 390px phone).
