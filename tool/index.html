@@ -30,13 +30,15 @@
     --char:#2b2e33; --ochre:#d08a2c; --green:#1d6b44; --green-deep:#14502f;
     --stone:#e7e5e0; --sheet:#fbfaf7; --card:#ffffff; --ink:#1f2124; --muted:#5d5f63; --line:#d6d3cc;
     --on-char:#efe6d2;
+    /* ochre is a thread, not a text color on paper: errors use a deeper rust (5.9:1 on --sheet) */
+    --warn:#94500f;
     --display:"Young Serif",Georgia,"Times New Roman",serif;
     --sans:"Atkinson Hyperlegible",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
     --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
     color-scheme:light dark;
   }
   @media (prefers-color-scheme:dark){:root{
-    --ochre:#e09a3c; --green:#5bb585; --green-deep:#7cc9a0;
+    --ochre:#e09a3c; --warn:#e09a3c; --green:#5bb585; --green-deep:#7cc9a0;
     --stone:#121315; --sheet:#1b1d20; --card:#202327; --ink:#ecebe7; --muted:#a5a6a8; --line:#33363b;
   }}
   *{box-sizing:border-box}
@@ -65,7 +67,7 @@
 
   header.intro{padding:34px 0 4px}
   h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,4.4vw,2.7rem);line-height:1.08;margin:0 0 .25em;color:var(--ink);text-wrap:balance}
-  h3{font-family:var(--display);font-weight:400}
+  h2,h3{font-family:var(--display);font-weight:400}
   .lede{color:var(--muted);max-width:64ch;margin:0}
   .hint{font-weight:400;color:var(--muted);font-size:.86rem}
 
@@ -91,7 +93,7 @@
   .ex .tag{background:color-mix(in srgb,var(--green) 14%,transparent);padding:3px 7px;border-radius:3px}
   .ex button{background:none;border:0;padding:0;font:inherit;color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--green);text-underline-offset:3px;cursor:pointer}
 
-  label{display:block;font-weight:700;margin:14px 0 5px;font-size:.95rem}
+  label,.label{display:block;font-weight:700;margin:14px 0 5px;font-size:.95rem}
   input,textarea,select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--stone);color:var(--ink);font:inherit}
   input:focus,textarea:focus,select:focus{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green)}
   textarea{min-height:84px;resize:vertical}
@@ -102,7 +104,12 @@
 
   .out{display:none;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--green);border-radius:8px;padding:18px 20px;box-shadow:0 14px 34px -24px rgba(20,20,22,.5);min-width:0}
   .out.on{display:block}
-  .out h3{font-size:1.25rem;margin:.1em 0 .5em}
+  .out h2{font-size:1.25rem;margin:.1em 0 .5em}
+  .out h2.sub{margin-top:18px}
+  .out h2:focus{outline:none}
+  .out h2:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+  .copy-status{margin:6px 0 0;font-size:.9rem;color:var(--muted)}
+  .copy-status:empty{display:none}
   pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--stone);border:1px solid var(--line);border-radius:6px;padding:12px 14px;font-family:var(--mono);font-size:.84rem;margin:0 0 10px}
   .copy{background:var(--ochre);color:#1d1305;border:0;padding:9px 15px;border-radius:6px;font:inherit;font-weight:700;cursor:pointer}
   ul.check{padding-left:0;list-style:none;margin:.4em 0 0}
@@ -111,7 +118,7 @@
 
   /* funnel CTA, shared across tools */
   .mc-cta{margin:40px 0 8px;padding:24px 0 0;border-top:1px solid var(--line)}
-  .mc-cta h3{font-size:1.25rem;margin:0 0 4px}
+  .mc-cta h2{font-size:1.25rem;margin:0 0 4px}
   .mc-cta p{margin:0 0 12px;color:var(--muted);font-size:.95rem}
   .mc-form{display:flex;gap:8px;flex-wrap:wrap;margin:0;max-width:520px}
   .mc-form input[type=email]{flex:1;min-width:200px}
@@ -121,6 +128,8 @@
   .mc-msg{width:100%;margin:8px 0 0;font-size:.9rem;font-weight:700;color:var(--green)}
   .mc-more{margin:12px 0 0;font-size:.95rem}
   .mc-more a{font-weight:700}
+  /* Someone who asked for less motion gets none (WCAG 2.3.3). */
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
   footer{color:var(--muted);font-size:.86rem;padding:28px 0 56px}
 
   .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
@@ -131,7 +140,7 @@
   @media(prefers-color-scheme:dark){.chip.on{color:#0c1a12}}
   /* TripDeputy cross-link: deliberate, keep it (operator, 2026-10-07) */
   .td-next{margin:32px 0 0;padding:20px 22px;background:var(--stone);border-radius:8px;max-width:72ch}
-  .td-next h3{font-size:1.25rem;margin:0 0 4px}.td-next p{margin:.5em 0}.td-link{font-weight:700}
+  .td-next h2{font-size:1.25rem;margin:0 0 4px}.td-next p{margin:.5em 0}.td-link{font-weight:700}
   /* The brief: carries the answers to TripDeputy, to a file, and back (tool/feeder.js) */
   .td-notes{margin:.4em 0;padding-left:1.2em;color:var(--muted);font-size:.92rem}
   .td-notes:empty{display:none}
@@ -139,7 +148,7 @@
   .td-tools details{margin-top:12px}
   .td-tools summary{cursor:pointer;font-weight:700}
   .td-status{font-weight:700;margin:8px 0 0}
-  .td-status[data-kind="error"]{color:var(--ochre)}
+  .td-status[data-kind="error"]{color:var(--warn)}
   .td-status[data-kind="ok"]{color:var(--green)}
 
 </style>
@@ -152,7 +161,7 @@
   </a>
   <a class="mc-all" href="https://mpacarroll.github.io/ai-mick/#tools">All tools</a>
 </div></header>
-<div class="wrap">
+<main class="wrap" id="main">
   <header class="intro">
     <h1>Trip Planner</h1>
     <p class="lede">A travel agent asks the right questions, then hands you a plan. This does the asking, then builds a request any AI turns into a <b>day-by-day itinerary</b> tuned to your budget, pace, and taste, plus your packing and booking checklist. Private; nothing is saved or sent.</p>
@@ -160,25 +169,25 @@
   <div class="panel on" id="trip">
     <p class="ex"><span class="tag">Example</span>Swap in your own and press Build. <button type="button" id="clear">Clear the example</button></p>
     <div class="row">
-      <div><label>Where to? <span class="hint">(or "help me pick")</span></label><input id="dest" placeholder="Lisbon, Portugal"></div>
-      <div><label>Roughly when & how long</label><input id="when" placeholder="5 days in late May"></div>
+      <div><label for="dest">Where to? <span class="hint">(or "help me pick")</span></label><input id="dest" placeholder="Lisbon, Portugal"></div>
+      <div><label for="when">Roughly when &amp; how long</label><input id="when" placeholder="5 days in late May"></div>
     </div>
     <div class="row">
-      <div><label>Who's going</label><input id="who" placeholder="me + partner, no kids"></div>
-      <div><label>Total budget <span class="hint">(rough is fine)</span></label><input id="budget" placeholder="~$2,000 excl. flights"></div>
+      <div><label for="who">Who's going</label><input id="who" placeholder="me + partner, no kids"></div>
+      <div><label for="budget">Total budget <span class="hint">(rough is fine)</span></label><input id="budget" placeholder="~$2,000 excl. flights"></div>
     </div>
-    <label>Pace</label>
+    <label for="pace">Pace</label>
     <select id="pace"><option>Relaxed: a few things a day, lots of downtime</option><option>Balanced: see the highlights without a death march</option><option>Packed: maximize, I'll rest when I'm home</option></select>
-    <label>What you're into <span class="hint">(tap any)</span></label>
-    <div class="chips" id="tags"></div>
-    <label>Anything to work around? <span class="hint">(mobility, diet, must-do, must-avoid)</span></label>
+    <p class="label" id="tags-label">What you're into <span class="hint">(tap any)</span></p>
+    <div class="chips" id="tags" role="group" aria-labelledby="tags-label"></div>
+    <label for="cons">Anything to work around? <span class="hint">(mobility, diet, must-do, must-avoid)</span></label>
     <input id="cons" placeholder="vegetarian; one big hike; skip nightlife">
     <button class="btn" id="go" type="button">Build my trip request</button>
-    <div class="out" id="out"></div>
+    <div class="out" id="out" role="region" aria-labelledby="out-h"></div>
   </div>
 
   <section class="td-next" aria-labelledby="td-next-h">
-    <h3 id="td-next-h">Planning a bigger trip?</h3>
+    <h2 id="td-next-h">Planning a bigger trip?</h2>
     <p>TripDeputy is the full version of this planner. Send it links and ideas for weeks or months, and when it is time to go it builds the day-by-day plan, the packing list, and booking reminders for your calendar. Free, no account, and your trip stays in your browser.</p>
     <p><a class="td-link" id="td-open" href="https://tripdeputy.com/plan/" rel="noopener">Open this trip in TripDeputy &rarr;</a></p>
     <p class="hint" id="td-carry">Your answers above go with it, inside the link itself. Nothing is sent from this page, and TripDeputy keeps the trip in your browser.</p>
@@ -198,7 +207,7 @@
   </section>
 
   <section class="mc-cta">
-    <h3>One useful thing a week</h3>
+    <h2>One useful thing a week</h2>
     <p>Free tools and plain-language AI. No hype, nothing to sell you first.</p>
     <form class="mc-form" data-source="trip-planner" novalidate>
       <input type="email" name="email" placeholder="you@example.com" aria-label="Your email address" required>
@@ -208,39 +217,11 @@
     </form>
     <p class="mc-more"><a href="https://mpacarroll.github.io/ai-mick/">See all the free tools &rarr;</a></p>
   </section>
+</main>
+<div class="wrap">
   <footer>Free and private. Built by Mick Cairn: simple AI tools that work, no hype. Always double-check opening hours, visas, and prices before booking.</footer>
 </div>
-<script>
-const tags=["Food & markets","History & museums","Nature & hikes","Beaches","Art & design","Nightlife","Kid-friendly","Off the beaten path","Photography","Relaxation & spas","Shopping","Local festivals"];
-const tc=document.getElementById('tags');const chosen=new Set();
-tags.forEach(t=>{const c=document.createElement('button');c.type='button';c.dataset.tag=t;c.className='chip';c.textContent=t;c.onclick=()=>{c.classList.toggle('on');c.classList.contains('on')?chosen.add(t):chosen.delete(t);};tc.appendChild(c);});
-function esc(s){return (s||"").trim();}
-function build(quiet){
-  const prompt=`You are an experienced travel planner. Build me a day-by-day itinerary.\n\nDestination: ${esc(document.getElementById('dest').value)||"help me choose 2-3 options and explain the tradeoffs"}\nDates/length: ${esc(document.getElementById('when').value)||"flexible"}\nTravelers: ${esc(document.getElementById('who').value)||"just me"}\nBudget: ${esc(document.getElementById('budget').value)||"moderate"}\nPace: ${document.getElementById('pace').value}\nInterests: ${[...chosen].join(', ')||"a bit of everything"}\nConstraints: ${esc(document.getElementById('cons').value)||"none"}\n\nGive me:\n1) A day-by-day plan with morning/afternoon/evening, grouped by neighborhood so I'm not zig-zagging.\n2) 2-3 specific food picks per day at my budget.\n3) Rough cost per day and how to save.\n4) One "if it rains" swap per day.\n5) What to book ahead vs. wing it.\nKeep it realistic on travel time. Flag anything that needs a reservation or a visa.`;
-  const o=document.getElementById('out');
-  o.innerHTML=`<h3>Paste this into any AI</h3><pre>${prompt.replace(/</g,'&lt;')}</pre><button class="copy" id="cp">Copy the request</button>
-    <h3 style="margin-top:18px">Booking checklist</h3>
-    <ul class="check"><li>Passport valid 6+ months; check if you need a visa/ETA.</li><li>Flights + first night booked before anything else.</li><li>Download offline maps and save confirmations offline.</li><li>Screenshot key addresses + confirmations for offline.</li><li>Check that your phone works abroad: an eSIM or a roaming plan.</li></ul>`;
-  o.classList.add('on');if(!quiet)o.scrollIntoView({behavior:'smooth',block:'nearest'});
-  document.getElementById('cp').onclick=()=>{navigator.clipboard.writeText(prompt);document.getElementById('cp').textContent="Copied ✓";};
-}
-document.getElementById('go').onclick=()=>build();
-// Open on a worked example (the page's own placeholders) so the first view shows the result.
-const EXAMPLE={dest:'Lisbon, Portugal',when:'5 days in late May',who:'me + partner, no kids',budget:'~$2,000 excl. flights',cons:'vegetarian; one big hike; skip nightlife'};
-const EXAMPLE_TAGS=['Food & markets','History & museums','Nature & hikes'];
-const setTag=(t,on)=>{const c=tc.querySelector('[data-tag="'+t+'"]');if(!c)return;c.classList.toggle('on',on);on?chosen.add(t):chosen.delete(t);};
-for(const k in EXAMPLE)document.getElementById(k).value=EXAMPLE[k];
-document.getElementById('pace').selectedIndex=1;
-EXAMPLE_TAGS.forEach(t=>setTag(t,true));
-build(true);
-document.getElementById('clear').onclick=()=>{
-  for(const k in EXAMPLE)document.getElementById(k).value='';
-  [...chosen].forEach(t=>setTag(t,false));
-  const o=document.getElementById('out');o.classList.remove('on');o.innerHTML='';
-  document.getElementById('clear').closest('.ex').hidden=true;
-  document.getElementById('dest').focus();
-};
-</script>
+<script type="module" src="planner.js"></script>
 
 <script type="module" src="feeder.js"></script>
 <script>
