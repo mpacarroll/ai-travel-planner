@@ -55,5 +55,11 @@ of TripDeputy's own decoder and encoder (`tests/tripdeputy/`, refreshed with
 `bash tests/sync-tripdeputy.sh ../trip-deputy`), so a change to TripDeputy's link format fails here
 first. `tests/page.test.mjs` drives the page in Chromium when the `playwright` package is present.
 
+## Hosting on Cloudflare Pages (prepared, not switched)
+
+`_headers` (a strict Content-Security-Policy with hashes for every inline script and style),
+`_redirects` and a local Pages stand-in are ready for a later move off github.io. After editing an
+inline script or style, run `node scripts/headers.mjs`. Steps and checks: [docs/hosting.md](docs/hosting.md).
+
 ## License
 MIT, see [LICENSE](LICENSE).
