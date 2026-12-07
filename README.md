@@ -64,7 +64,7 @@ typed, and each request ends by asking the AI to answer in that language. Englis
 `tool/prompt.js` unchanged and stays pinned by its golden test.
 
 The selector is behind `LANGUAGE_ON` in `tool/flags.js`, which is `false`, so the live page shows
-nothing new. A preview (localhost, 127.0.0.1 or a `*.pages.dev` branch preview) shows it with
+nothing new. A preview (localhost, 127.0.0.1 or a `<branch>.<project>.pages.dev` branch preview, never the bare project name) shows it with
 `?lang=1`. Tests: `tests/languages.test.mjs` (a golden per language, fallbacks, the flag),
 two browser tests in `tests/page.test.mjs`, and `/tool/?lang=1` in the axe guard.
 

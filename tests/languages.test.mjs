@@ -64,7 +64,7 @@ Rédige toute ta réponse en français.`,
   de: `Du bist ein erfahrener Reiseplaner. Erstelle mir einen Tag-für-Tag-Reiseplan.
 
 Reiseziel: Lisbon, Portugal
-Termin oder Dauer: 5 days in late May
+Reisezeitraum oder Dauer: 5 days in late May
 Reisende: me + partner, no kids
 Budget: ~$2,000 excl. flights
 Tempo: Ausgewogen: die Highlights sehen, ohne Gewaltmarsch
@@ -161,6 +161,7 @@ test('the selector is off on the live site, and a preview turns it on with ?lang
   assert.equal(languageOn({ hostname: 'localhost', search: '?lang=1' }), true);
   assert.equal(languageOn({ hostname: '127.0.0.1', search: '?a=b&lang=1' }), true);
   assert.equal(languageOn({ hostname: 'abc123.ai-travel-planner.pages.dev', search: '?lang=1' }), true);
+  assert.equal(languageOn({ hostname: 'ai-travel-planner.pages.dev', search: '?lang=1' }), false, 'the bare project name is production');
   assert.equal(languageOn({ hostname: 'evilpages.dev', search: '?lang=1' }), false);
   assert.equal(languageOn(undefined), false);
   assert.equal(languageOn({ hostname: 'mpacarroll.github.io' }, true), true);
