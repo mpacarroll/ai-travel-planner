@@ -10,6 +10,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import os from 'node:os';
+import { PAGES } from '../landing/pages.mjs';
+import { build, LANDING_DIR } from '../scripts/build-landing.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -22,6 +25,10 @@ const skip = !chromium ? 'playwright is not installed here' : !axeSource ? 'axe-
 // Every page this repository serves. A new page goes here, or it is untested.
 // /tool/?lang=1 is the page with the output language selector showing (hq#1762).
 const ROUTES = ['/', '/tool/', '/tool/?lang=1'];
+// The landing pages (hq#1622) are off on main, so they are built with the
+// flag on into a temporary folder and served from there under /for/.
+const LANDING_ROUTES = [`/${LANDING_DIR}/`, ...PAGES.map((p) => `/${LANDING_DIR}/${p.slug}/`)];
+let landingRoot = null;
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1280, height: 900 }];
 const SCHEMES = ['light', 'dark'];
 // WCAG 2.0, 2.1 and 2.2, levels A and AA.
@@ -31,10 +38,17 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/
 let server, base, browser;
 before(async () => {
   if (skip) return;
+  landingRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'a11y-landing-'));
+  for (const f of ['index.html', 'sitemap.xml']) fs.copyFileSync(path.join(root, f), path.join(landingRoot, f));
+  fs.mkdirSync(path.join(landingRoot, 'landing'));
+  fs.copyFileSync(path.join(root, 'landing', 'flags.json'), path.join(landingRoot, 'landing', 'flags.json'));
+  build({ dir: landingRoot, on: true });
   server = http.createServer((req, res) => {
-    const p = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    const pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const from = pathname.startsWith(`/${LANDING_DIR}/`) ? landingRoot : root;
+    const p = path.join(from, pathname);
     const file = fs.existsSync(p) && fs.statSync(p).isDirectory() ? path.join(p, 'index.html') : p;
-    if (!file.startsWith(root) || !fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
+    if (!file.startsWith(from) || !fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
@@ -42,7 +56,11 @@ before(async () => {
   base = `http://127.0.0.1:${server.address().port}`;
   browser = await chromium.launch();
 });
-after(async () => { if (browser) await browser.close(); if (server) server.close(); });
+after(async () => {
+  if (browser) await browser.close();
+  if (server) server.close();
+  if (landingRoot) fs.rmSync(landingRoot, { recursive: true, force: true });
+});
 
 async function open(route, { viewport = VIEWPORTS[1], colorScheme = 'light', reducedMotion = 'no-preference', init } = {}) {
   const ctx = await browser.newContext({ viewport, colorScheme, reducedMotion });
@@ -105,6 +123,22 @@ for (const route of ROUTES) {
       });
     }
   }
+}
+
+// Each landing page has one state. One test per page covers both widths and
+// both color schemes, so 26 pages do not become 104 tests.
+for (const route of LANDING_ROUTES) {
+  test(`axe finds nothing on ${route} (flag on) at both widths, light and dark`, { skip }, async () => {
+    for (const viewport of VIEWPORTS) {
+      for (const colorScheme of SCHEMES) {
+        const { ctx, page } = await open(route, { viewport, colorScheme });
+        try {
+          const v = await axe(page);
+          assert.equal(v.length, 0, `${route} at ${viewport.width}px, ${colorScheme}:\n${report(v)}`);
+        } finally { await ctx.close(); }
+      }
+    }
+  });
 }
 
 test('every field on the tool has a label a screen reader reads', { skip }, async () => {

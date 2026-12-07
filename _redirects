@@ -1,0 +1,5 @@
+# Cloudflare Pages redirects (docs/hosting.md). On github.io the site lives
+# under /ai-travel-planner/; on Pages it lives at the root, so old links
+# that kept the project path land on the same page.
+/ai-travel-planner /  301
+/ai-travel-planner/* /:splat 301
