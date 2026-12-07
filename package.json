@@ -1,0 +1,13 @@
+{
+  "name": "ai-travel-planner",
+  "private": true,
+  "description": "Trip Planner: one static page, no build step. These scripts only run the tests.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=tool/prompt.js --test-coverage-lines=90 --test-coverage-branches=90 --test-coverage-functions=90 tests/prompt.test.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.10.2"
+  }
+}

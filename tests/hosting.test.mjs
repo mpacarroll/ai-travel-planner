@@ -34,7 +34,8 @@ test('every inline script and style in every page is in the policy, and nothing 
     for (const s of [...inlineStyles(html), ...styleAttributes(html)]) styles.add(sha256(s));
     assert.deepEqual(inlineHandlers(html), [], `${path.relative(ROOT, p)} has an inline event handler`);
   }
-  assert.ok(scripts.size >= 3, 'expected the inline scripts of both pages');
+  // One inline script per page since hq#1623 moved the tool's own script to tool/planner.js.
+  assert.ok(scripts.size >= 2, 'expected the inline scripts of both pages');
   assert.deepEqual(new Set(csp['script-src'].filter((v) => v.startsWith("'sha256-"))), scripts);
   assert.deepEqual(new Set(csp['style-src'].filter((v) => v.startsWith("'sha256-"))), styles);
 });
@@ -142,7 +143,7 @@ test('both pages run under the policy with no violation, and the tool still work
       if (p === '/tool/') {
         await page.waitForFunction(() => document.getElementById('td-open').href.includes('#trip='));
         assert.match(await page.textContent('#out pre'), /Destination: Lisbon, Portugal/);
-        assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#out h3:nth-of-type(2)')).marginTop), '18px');
+        assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#out h2.sub')).marginTop), '18px');
         await page.click('#tags .chip[data-tag="Beaches"]');
         await page.click('#go');
         assert.match(await page.textContent('#out pre'), /Beaches/);
@@ -162,11 +163,12 @@ test('both pages run under the policy with no violation, and the tool still work
 });
 
 test('the browser check catches a page change that _headers was not rebuilt for', { skip }, async () => {
-  // A copy of the site with one script edited and the old _headers kept.
+  // A copy of the site with one inline script edited and the old _headers kept.
+  // The tool's own script is a file since hq#1623, so the signup script is the one edited.
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'atp-csp-'));
   fs.cpSync(ROOT, tmp, { recursive: true, filter: (s) => !s.includes(`${path.sep}.git`) && !s.includes('node_modules') });
   const f = path.join(tmp, 'tool', 'index.html');
-  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('function esc(s)', 'function esc(s) /* edited */'));
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace("var f=document.querySelector('.mc-form'); if(!f) return;", "var f=document.querySelector('.mc-form'); if(!f) return; window.__edited = true;"));
   const srv = createServer(tmp);
   const url = await listen(srv);
   const browser = await chromium.launch();
@@ -175,7 +177,7 @@ test('the browser check catches a page change that _headers was not rebuilt for'
     await page.waitForTimeout(200);
     const { violations } = await done();
     assert.ok(violations.some((v) => v.startsWith('script-src')), `expected a script-src violation, got ${JSON.stringify(violations)}`);
-    assert.equal(await page.evaluate(() => document.getElementById('out').classList.contains('on')), false, 'the edited script must not have run');
+    assert.equal(await page.evaluate(() => window.__edited === true), false, 'the edited script must not have run');
     await ctx.close();
   } finally { await browser.close(); srv.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
 });

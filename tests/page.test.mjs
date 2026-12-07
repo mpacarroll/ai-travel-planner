@@ -99,6 +99,8 @@ test('save the answers to a file, change them, and load the file back', { skip }
   await page.click('#clear');
   await page.click('summary');
   await page.setInputFiles('#brief-file', file);
+  // The file is read asynchronously; wait for the page to say it is done.
+  await page.waitForFunction(() => /Filled in from/.test(document.getElementById('brief-status').textContent));
   assert.match(await page.textContent('#brief-status'), /Filled in from lisbon-portugal-brief\.json/);
   assert.equal(await page.inputValue('#dest'), 'Lisbon, Portugal');
   assert.equal(await page.inputValue('#who'), 'three friends');
