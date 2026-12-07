@@ -41,3 +41,10 @@ Durable, repo-specific context lives here and in `.claude/rules/`. Architecture 
 In-flight task state is separate: it lives in `.claude/state/handoff.md`, written by any session that stops mid-task (the injected Coordination rules make this automatic) and injected into the next session by the plugin's SessionStart hook. Durable facts here, current-task state there.
 
 <!-- repo-knowledge: content below this line is preserved by sync-repo.sh -->
+
+## Accessibility guard (hq#1623, 2026-11-28)
+
+`tests/a11y.test.mjs` fails on any axe WCAG 2.2 AA violation on `/` or `/tool/`; fix the page, never
+the test. A new page joins `ROUTES` there. The request text lives in `tool/prompt.js` and is pinned
+by a golden test in `tests/prompt.test.mjs`. Ochre is not a text color on the light paper (2.6:1);
+error text uses `--warn`.

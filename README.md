@@ -55,5 +55,46 @@ of TripDeputy's own decoder and encoder (`tests/tripdeputy/`, refreshed with
 `bash tests/sync-tripdeputy.sh ../trip-deputy`), so a change to TripDeputy's link format fails here
 first. `tests/page.test.mjs` drives the page in Chromium when the `playwright` package is present.
 
+## Hosting on Cloudflare Pages (prepared, not switched)
+
+`_headers` (a strict Content-Security-Policy with hashes for every inline script and style),
+`_redirects` and a local Pages stand-in are ready for a later move off github.io. After editing an
+inline script or style, run `node scripts/headers.mjs`. Steps and checks: [docs/hosting.md](docs/hosting.md).
+
 ## License
 MIT, see [LICENSE](LICENSE).
+
+## Tests and accessibility (2026-11-28, hq#1623)
+
+Run `npm install` once (it fetches only `axe-core`, pinned), then `npm test`. `npm run coverage`
+holds `tool/prompt.js` at 90% or more of lines, branches and functions.
+
+- `tests/prompt.test.mjs` covers the request builder, `tool/prompt.js`, which the page's script
+  (`tool/planner.js`) calls. A golden test pins the worked example's request character for
+  character, so a wording change is a deliberate one.
+- `tests/a11y.test.mjs` runs axe-core (WCAG 2.0, 2.1 and 2.2, A and AA) on every route at 390 and
+  1280px, light and dark, in each state a visitor reaches (as opened, after Clear, the load panel
+  with an error, after Build). It also checks labels, the chips' `aria-pressed`, Tab order, focus
+  moving to the result after Build, the Copy status, and reduced motion. A new page goes into
+  `ROUTES` there.
+
+## Landing pages by traveler and trip (hq#1622, flag off)
+
+25 pages for "AI trip planner for X" searches: 14 by who is going (families, toddlers, teens,
+couples, honeymooners, solo, seniors, three generations, friends, students, accessible travel,
+dogs, a first trip abroad, remote workers) and 11 by kind of trip (road trips, weekends, budget,
+national parks, food, beach, city breaks, ski, wedding guests, day trips, bach weekends). Each
+has its own title, description, tips and FAQ with FAQPage JSON-LD, a button that opens the Trip
+Planner with starter answers for that trip (a `#trip=` link, so nothing is sent), a link to
+TripDeputy, and four related pages. A hub at `for/` lists them all.
+
+- Copy lives in `landing/pages.mjs`; `node scripts/build-landing.mjs` renders it.
+- The flag is `landingPages` in `landing/flags.json`, **off**. Off, the build removes `for/`,
+  keeps `sitemap.xml` to the home page and the tool, and empties the home page's link block.
+  On (`--on`, or the flag set to true), it writes `for/`, adds all 26 URLs to the sitemap and
+  links six pages and the hub from the home page. GitHub Pages serves the repo as it is, so the
+  files that exist are the switch; a test fails if they disagree with the flag.
+- Going live is the owner's call: set the flag to true, run the build, commit what it writes.
+- Tests: `tests/landing.test.mjs` (uniqueness, copy overlap, house style, title and
+  description lengths, JSON-LD, sitemap, links, flag state, and a Chromium check that the
+  button fills the form and the page fits a 390px phone).
