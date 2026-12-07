@@ -55,6 +55,19 @@ of TripDeputy's own decoder and encoder (`tests/tripdeputy/`, refreshed with
 `bash tests/sync-tripdeputy.sh ../trip-deputy`), so a change to TripDeputy's link format fails here
 first. `tests/page.test.mjs` drives the page in Chromium when the `playwright` package is present.
 
+## Output language (hq#1762, 2026-11-28, off)
+
+The request can be written in Spanish, French or German as well as English. `tool/languages.js`
+holds one table per language: the instructions, the field names, the wording for an empty field,
+the three paces and the twelve interest chips. Whatever the visitor typed is passed on exactly as
+typed, and each request ends by asking the AI to answer in that language. English is built by
+`tool/prompt.js` unchanged and stays pinned by its golden test.
+
+The selector is behind `LANGUAGE_ON` in `tool/flags.js`, which is `false`, so the live page shows
+nothing new. A preview (localhost, 127.0.0.1 or a `<branch>.<project>.pages.dev` branch preview, never the bare project name) shows it with
+`?lang=1`. Tests: `tests/languages.test.mjs` (a golden per language, fallbacks, the flag),
+two browser tests in `tests/page.test.mjs`, and `/tool/?lang=1` in the axe guard.
+
 ## Hosting on Cloudflare Pages (prepared, not switched)
 
 `_headers` (a strict Content-Security-Policy with hashes for every inline script and style),
