@@ -226,9 +226,18 @@ test('on a preview with ?saved=1: save, edit, duplicate and delete, kept across 
   await page.click('button[aria-label="Duplicate Lisbon, Portugal, 5 days in late May"]');
   assert.equal(await page.locator('#saved-list li').count(), 3);
   assert.match(await page.textContent('#saved-list li:first-child .saved-title'), /^Lisbon, Portugal \(copy\)/);
+  // The list is rebuilt on every change; focus stays on the action just used.
+  const focused = () => page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.id);
+  assert.equal(await focused(), 'Duplicate Lisbon, Portugal, 5 days in late May');
   await page.click('button[aria-label="Delete Lisbon, Portugal, 5 days in late May"]');
   assert.equal(await page.locator('#saved-list li').count(), 2);
+  assert.match(await focused(), /^Delete /);
   assert.equal(await page.textContent('#saved-save'), 'Save this request');
+  // Deleting the last entries leaves focus on Save, not at the top of the page.
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#saved-list li').count(), 0);
+  assert.equal(await focused(), 'saved-save');
   assert.deepEqual(errors, []);
   assert.deepEqual(sent, []);
   await ctx.close();

@@ -126,11 +126,19 @@ if (savedOn(location)) {
     $('saved-new').hidden = !id;
   };
 
+  // render() rebuilds every button, so focus is put back by hand: on the
+  // same action for the given entry, or on Save when the list is empty.
+  const focusRow = (id, act) => {
+    const row = [...$('saved-list').children].find((li) => li.dataset.id === id);
+    (row ? row.querySelector(`button[data-act="${act}"]`) : $('saved-save')).focus();
+  };
+
   const render = () => {
     const ul = $('saved-list');
     ul.innerHTML = '';
     for (const it of listSaved(store)) {
       const li = document.createElement('li');
+      li.dataset.id = it.id;
       if (it.id === editing) li.className = 'editing';
       const title = document.createElement('span');
       title.className = 'saved-title';
@@ -142,15 +150,20 @@ if (savedOn(location)) {
         b.type = 'button';
         b.textContent = label;
         b.setAttribute('aria-label', `${aria} ${name}`);
+        b.dataset.act = label;
         b.onclick = fn;
         li.appendChild(b);
       };
       btn('Edit', 'Edit', () => { fill(it.answers); setEditing(it.id); render(); say(`Editing ${name}. Change anything, then press Save changes.`); $('dest').focus(); });
-      btn('Duplicate', 'Duplicate', () => { const r = duplicateRequest(store, it.id); render(); say(statusText(r, 'Copied')); });
+      btn('Duplicate', 'Duplicate', () => { const r = duplicateRequest(store, it.id); render(); focusRow(it.id, 'Duplicate'); say(statusText(r, 'Copied')); });
       btn('Delete', 'Delete', () => {
+        const at = [...ul.children].indexOf(li);
         const r = deleteRequest(store, it.id);
-        if (editing === it.id) setEditing(null);
+        if (r.ok && editing === it.id) setEditing(null);
         render();
+        // The pressed button is gone; move focus to the entry now in its place.
+        const next = ul.children[Math.min(at, ul.children.length - 1)];
+        focusRow(next ? next.dataset.id : null, 'Delete');
         say(r.ok ? `Deleted ${name}.` : statusText(r));
       });
       ul.appendChild(li);
@@ -165,6 +178,10 @@ if (savedOn(location)) {
   };
   $('saved-new').onclick = () => { setEditing(null); render(); say('The next save will be a new request.'); };
   // Another tab may save or delete; show its changes here too.
-  window.addEventListener('storage', render);
+  window.addEventListener('storage', () => {
+    // If the entry being edited was deleted elsewhere, the next save is a new one.
+    if (editing && !listSaved(store).some((i) => i.id === editing)) setEditing(null);
+    render();
+  });
   render();
 }

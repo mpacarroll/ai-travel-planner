@@ -174,6 +174,29 @@ test('one very long answer is cut, so it cannot fill the browser on its own', ()
   assert.deepEqual(cleanAnswers(null).interests, []);
 });
 
+test('a save that cut a long answer says so, and a short one does not', () => {
+  const s = fakeStorage();
+  const long = saveRequest(s, { ...LISBON, constraints: 'x'.repeat(MAX_FIELD + 1) }, { now: 1 });
+  assert.equal(long.shortened, true);
+  assert.match(statusText(long), /^Saved in this browser\. An answer over 500 characters was shortened to fit\.$/);
+  const exact = saveRequest(s, { ...LISBON, constraints: 'x'.repeat(MAX_FIELD) }, { now: 2 });
+  assert.equal(exact.shortened, false);
+  assert.equal(statusText(exact), 'Saved in this browser.');
+});
+
+test('delete never removes another entry: on a full browser it fails and everything stays', () => {
+  const s = fakeStorage();
+  const a = saveRequest(s, LISBON, { now: 1 }).item;
+  saveRequest(s, { ...LISBON, destination: 'Kyoto' }, { now: 2 });
+  saveRequest(s, { ...LISBON, destination: 'Lima' }, { now: 3 });
+  const before = s.map.get(KEY);
+  const full = { ...s, setItem() { const e = new Error('full'); e.name = 'QuotaExceededError'; throw e; } };
+  const r = deleteRequest(full, a.id);
+  assert.deepEqual(r, { ok: false, reason: 'quota' });
+  assert.equal(s.map.get(KEY), before);
+  assert.equal(listSaved(s).length, 3);
+});
+
 test('a saved request is listed by where and when, as typed', () => {
   assert.equal(titleOf(LISBON), 'Lisbon, Portugal, 5 days in late May');
   assert.equal(titleOf({ destination: '  Kyoto ' }), 'Kyoto');
@@ -200,7 +223,9 @@ test('the saved section is off on the live site, and a preview turns it on with 
   assert.equal(savedOn({ hostname: 'mpacarroll.github.io', search: '?saved=1' }), false);
   assert.equal(savedOn({ hostname: 'localhost', search: '' }), false);
   assert.equal(savedOn({ hostname: 'localhost', search: '?saved=1' }), true);
-  assert.equal(savedOn({ hostname: 'x.pages.dev', search: '?lang=1&saved=1' }), true);
+  assert.equal(savedOn({ hostname: 'abc123.x.pages.dev', search: '?lang=1&saved=1' }), true);
+  assert.equal(savedOn({ hostname: 'x.pages.dev', search: '?saved=1' }), false, 'the bare project name is production');
+  assert.equal(savedOn({ hostname: 'evilpages.dev', search: '?saved=1' }), false);
   assert.equal(savedOn(null), false);
   assert.equal(savedOn({ hostname: 'mpacarroll.github.io' }, true), true);
   const html = fs.readFileSync(path.join(root, 'tool/index.html'), 'utf8');

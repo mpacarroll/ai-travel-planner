@@ -62,7 +62,8 @@ const isQuota = (e) => !!e && (e.name === 'QuotaExceededError' || e.name === 'NS
 
 // Writes the list. When the browser is full it drops the oldest entries one
 // at a time, never the one being saved, and tells the caller how many went.
-function write(storage, items, keepId) {
+// With evict false (a delete) it never drops anything: it fails instead.
+function write(storage, items, keepId, evict = true) {
   if (!storage) return { ok: false, reason: 'unavailable' };
   let list = items.slice();
   let dropped = 0;
@@ -72,6 +73,7 @@ function write(storage, items, keepId) {
       return { ok: true, dropped };
     } catch (e) {
       if (!isQuota(e)) return { ok: false, reason: 'unavailable' };
+      if (!evict) return { ok: false, reason: 'quota' };
       // items are newest first, so the oldest is last.
       let at = list.length - 1;
       while (at >= 0 && list[at].id === keepId) at -= 1;
@@ -88,8 +90,15 @@ export function newId(now = Date.now()) {
   return `r${now.toString(36)}${counter.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
+// Whether cleanAnswers would cut any of these answers short.
+export function isShortened(a) {
+  const src = a && typeof a === 'object' ? a : {};
+  return FIELDS.some((k) => typeof src[k] === 'string' && src[k].length > MAX_FIELD);
+}
+
 // Saves answers. With an id that is already saved it replaces that entry
-// (edit); without one it adds a new entry. Returns { ok, item, dropped } or
+// (edit); without one it adds a new entry. Returns { ok, item, dropped,
+// shortened } or
 // { ok: false, reason: 'quota' | 'unavailable' }. Past MAX_SAVED the oldest
 // entries go, and dropped says how many.
 export function saveRequest(storage, answers, { id, now = Date.now() } = {}) {
@@ -99,7 +108,7 @@ export function saveRequest(storage, answers, { id, now = Date.now() } = {}) {
   const capped = all.slice(0, MAX_SAVED);
   const res = write(storage, capped, item.id);
   if (!res.ok) return res;
-  return { ok: true, item, dropped: res.dropped + (all.length - capped.length) };
+  return { ok: true, item, dropped: res.dropped + (all.length - capped.length), shortened: isShortened(answers) };
 }
 
 // A copy of a saved request as a new entry, its destination marked as a copy
@@ -115,14 +124,16 @@ export function deleteRequest(storage, id) {
   const items = listSaved(storage);
   const rest = items.filter((i) => i.id !== id);
   if (rest.length === items.length) return { ok: false, reason: 'missing' };
-  return write(storage, rest, null);
+  // A delete only ever removes the one entry asked for.
+  return write(storage, rest, null, false);
 }
 
 // What the page says after a save, a copy or a delete.
 export function statusText(res, verb = 'Saved') {
   if (res.ok) {
     const lost = res.dropped ? ` To make room, ${res.dropped === 1 ? 'the oldest saved request was' : `the ${res.dropped} oldest saved requests were`} removed.` : '';
-    return `${verb} in this browser.${lost}`;
+    const cut = res.shortened ? ` An answer over ${MAX_FIELD} characters was shortened to fit.` : '';
+    return `${verb} in this browser.${cut}${lost}`;
   }
   if (res.reason === 'quota') return 'This browser is out of room, so it was not saved. Delete a saved request, or copy the request text instead.';
   if (res.reason === 'missing') return 'That saved request is gone. It may have been deleted in another tab.';
