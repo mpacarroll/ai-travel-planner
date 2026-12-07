@@ -42,7 +42,7 @@ export const LANGUAGES = {
     ],
     tags: zip(TAG_ORDER, [
       'Comida y mercados', 'Historia y museos', 'Naturaleza y senderismo', 'Playas', 'Arte y diseño', 'Vida nocturna',
-      'Para niños', 'Fuera de lo común', 'Fotografía', 'Relax y spas', 'Compras', 'Fiestas locales',
+      'Para niños', 'Fuera de las rutas turísticas', 'Fotografía', 'Relax y spas', 'Compras', 'Fiestas locales',
     ]),
     asks: 'Dame:',
     items: [
@@ -92,7 +92,7 @@ export const LANGUAGES = {
     name: 'Deutsch',
     intro: 'Du bist ein erfahrener Reiseplaner. Erstelle mir einen Tag-für-Tag-Reiseplan.',
     labels: {
-      destination: 'Reiseziel', when: 'Termin oder Dauer', who: 'Reisende', budget: 'Budget',
+      destination: 'Reiseziel', when: 'Reisezeitraum oder Dauer', who: 'Reisende', budget: 'Budget',
       pace: 'Tempo', interests: 'Interessen', constraints: 'Einschränkungen',
     },
     defaults: {
@@ -102,7 +102,7 @@ export const LANGUAGES = {
     paces: [
       'Entspannt: ein paar Dinge am Tag, viel freie Zeit',
       'Ausgewogen: die Highlights sehen, ohne Gewaltmarsch',
-      'Straff: so viel wie möglich, ausruhen kann ich zu Hause',
+      'Volles Programm: so viel wie möglich, ausruhen kann ich zu Hause',
     ],
     tags: zip(TAG_ORDER, [
       'Essen und Märkte', 'Geschichte und Museen', 'Natur und Wandern', 'Strände', 'Kunst und Design', 'Nachtleben',
