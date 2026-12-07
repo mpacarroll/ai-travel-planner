@@ -57,3 +57,10 @@ never translated. A pace is matched by its position in `PACES`, which a test hol
 entry in every language table, or the "table is whole" test fails. The selector is off on the live
 site (`LANGUAGE_ON` in `tool/flags.js`); turning it on is Michael's call, because the maintenance
 rule in README.md says new features belong in TripDeputy.
+
+## Saved requests (hq#1763, 2026-11-28)
+
+`tool/saved.js` takes the storage as an argument and never throws; keep it that way so the tests
+can hand it a full or blocked fake. The page's "nothing is saved or sent" line is `#privacy-line`
+and only changes while `SAVED_ON` is on; never turn the flag on without that wording going live
+with it. Turning it on is Michael's call, for the same maintenance-rule reason as the languages.

@@ -104,6 +104,14 @@
 
   .out{display:none;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--green);border-radius:8px;padding:18px 20px;box-shadow:0 14px 34px -24px rgba(20,20,22,.5);min-width:0}
   .out.on{display:block}
+  .saved{margin:22px 0}
+  .saved-actions{display:flex;flex-wrap:wrap;gap:10px}
+  .saved-status{min-height:1.2em;margin:8px 0}
+  .saved-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+  .saved-list li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+  .saved-list .saved-title{flex:1 1 12em;min-width:0;overflow-wrap:anywhere;font-weight:700}
+  .saved-list li.editing{border-color:var(--green);border-width:2px}
+  .saved-list button{min-height:44px;min-width:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
   .out h2{font-size:1.25rem;margin:.1em 0 .5em}
   .out h2.sub{margin-top:18px}
   .out h2:focus{outline:none}
@@ -164,7 +172,7 @@
 <main class="wrap" id="main">
   <header class="intro">
     <h1>Trip Planner</h1>
-    <p class="lede">A travel agent asks the right questions, then hands you a plan. This does the asking, then builds a request any AI turns into a <b>day-by-day itinerary</b> tuned to your budget, pace, and taste, plus your packing and booking checklist. Private; nothing is saved or sent.</p>
+    <p class="lede">A travel agent asks the right questions, then hands you a plan. This does the asking, then builds a request any AI turns into a <b>day-by-day itinerary</b> tuned to your budget, pace, and taste, plus your packing and booking checklist. <span id="privacy-line">Private; nothing is saved or sent.</span></p>
   </header>
   <div class="panel on" id="trip">
     <p class="ex"><span class="tag">Example</span>Swap in your own and press Build. <button type="button" id="clear">Clear the example</button></p>
@@ -189,6 +197,17 @@
     <button class="btn" id="go" type="button">Build my trip request</button>
     <div class="out" id="out" role="region" aria-labelledby="out-h"></div>
   </div>
+
+  <section class="saved" id="saved-wrap" aria-labelledby="saved-h" hidden>
+    <h2 id="saved-h">Your saved requests</h2>
+    <p class="hint">Kept in this browser only. Nothing is sent, and clearing the browser's data removes them.</p>
+    <div class="saved-actions">
+      <button type="button" class="btn ghost" id="saved-save">Save this request</button>
+      <button type="button" class="btn ghost" id="saved-new" hidden>Stop editing, start a new one</button>
+    </div>
+    <p class="saved-status" id="saved-status" role="status" aria-live="polite"></p>
+    <ul class="saved-list" id="saved-list"></ul>
+  </section>
 
   <section class="td-next" aria-labelledby="td-next-h">
     <h2 id="td-next-h">Planning a bigger trip?</h2>
