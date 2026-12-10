@@ -3,6 +3,7 @@
 // branch. The page (tool/planner.js) reads the form and renders the result.
 
 import { languageFor, paceIn, tagIn } from './languages.js';
+import { QUALITY_ON } from './flags.js';
 
 // The interest chips, in the order the page shows them. brief.js maps the
 // same labels to TripDeputy's interest keys; tests/prompt.test.mjs checks
@@ -39,11 +40,16 @@ const clean = (s) => (typeof s === 'string' ? s.trim() : '');
 // as shown; the page always has one chosen, so it has no default of its own.
 // language is a code from languages.js (es, fr, de); missing, 'en' or unknown
 // builds the English request, unchanged.
-export function buildPrompt(answers = {}, language) {
+// options: boolean or { quality?: boolean }. When quality is active, builds an
+// improved prompt with constraint enforcement, anti-hallucination checks, and
+// tailored output formats (hq#1909).
+export function buildPrompt(answers = {}, language, options) {
+  const isQuality = options === true || Boolean(options && options.quality) || QUALITY_ON;
   const a = answers || {};
   const interests = (Array.isArray(a.interests) ? a.interests : []).map(clean).filter(Boolean);
   const lang = languageFor(language);
   if (lang) return buildIn(lang, a, interests);
+  if (isQuality) return buildQualityPrompt(a, interests);
   return 'You are an experienced travel planner. Build me a day-by-day itinerary.\n\n'
     + `Destination: ${clean(a.destination) || DEFAULTS.destination}\n`
     + `Dates/length: ${clean(a.when) || DEFAULTS.when}\n`
@@ -59,6 +65,109 @@ export function buildPrompt(answers = {}, language) {
     + '4) One "if it rains" swap per day.\n'
     + '5) What to book ahead vs. wing it.\n'
     + 'Keep it realistic on travel time. Flag anything that needs a reservation or a visa.';
+}
+
+// Improved prompt generator (hq#1909): strictly respects all constraints, guards against
+// invented facts, and tailors the schedule structure to day trips, multi-city journeys,
+// families, accessible travelers, and tight budgets.
+function buildQualityPrompt(a, interests) {
+  const dest = clean(a.destination) || DEFAULTS.destination;
+  const when = clean(a.when) || DEFAULTS.when;
+  const who = clean(a.who) || DEFAULTS.who;
+  const budget = clean(a.budget) || DEFAULTS.budget;
+  const pace = clean(a.pace) || 'Balanced: see the highlights without a death march';
+  const ints = interests.join(', ') || DEFAULTS.interests;
+  const cons = clean(a.constraints) || DEFAULTS.constraints;
+
+  const corpus = `${dest} ${when} ${who} ${budget} ${cons}`;
+  const isDayTrip = /\b(day[\s-]?trip|1[\s-]?day|single[\s-]?day|same[\s-]?day|one[\s-]?day)\b/i.test(corpus);
+  const commaCount = (dest.match(/,/g) || []).length;
+  const hasSplitNights = /\d+\s*nights?\s+[a-z]+.*,\s*\d+\s*nights?/i.test(cons) || /\d+\s*days?\s+[a-z]+.*,\s*\d+\s*days?/i.test(cons);
+  const explicitMulti = /\b(multi[\s-]?city|intercity)\b/i.test(corpus);
+  const isMultiCity = !isDayTrip && (commaCount >= 2 || hasSplitNights || explicitMulti);
+
+  const profileCorpus = `${who} ${budget} ${cons}`;
+  const isAccessible = /\b(accessible|accessibility|wheelchair|mobility|step-free|rollator|walker|elevator|disabilit|handicap|guide dog|low vision)\b/i.test(profileCorpus);
+  const isFamily = /\b(kid|kids|child|children|toddler|toddlers|baby|infant|teen|teens|teenager|teenagers|family|grandparent|grandparents)\b/i.test(profileCorpus);
+  const isTightBudget = /(tight[\s-]?budget|shoestring|backpack|student|cheap|strict limit|hostel|[€$£¥]\s*\d+|\b\d+\s*([€$£¥]|eur|usd|gbp))/i.test(profileCorpus);
+  const isSolo = /\b(solo|just me|alone|myself|single traveler|adventurer)\b/i.test(who);
+
+  let intro = 'You are an experienced travel planner. Build me a day-by-day itinerary.';
+  if (isDayTrip) intro = 'You are an experienced travel planner. Build me a detailed day trip itinerary.';
+  else if (isMultiCity) intro = 'You are an experienced travel planner. Build me a multi-city itinerary.';
+
+  const constraintRules = [];
+  if (cons && cons !== 'none') {
+    constraintRules.push(`- Strictly adhere to all stated constraints: ${cons}. Do not suggest venues, activities, transit, or dining that conflict with stated constraints.`);
+  }
+  if (isAccessible) {
+    constraintRules.push('- Verify step-free access, functioning elevators, accessible transit stations, and barrier-free routes for every recommendation.');
+  }
+  if (isFamily) {
+    constraintRules.push('- Accommodate child nap and rest schedules, avoid over-scheduling, plan for stroller access, and ensure family-friendly dining with quick service.');
+  }
+  if (isTightBudget) {
+    constraintRules.push('- Enforce the budget limit strictly. Emphasize free attractions, free walking tours, low-cost transit, and affordable local food within the stated cap.');
+  }
+  if (isSolo) {
+    constraintRules.push('- Factor in neighborhood safety for solo travelers, safe walking routes after dark, and comfortable dining for one.');
+  }
+  if (isDayTrip) {
+    constraintRules.push('- Respect departure and return time limits strictly so all stops fit within the day trip window.');
+  }
+  if (isMultiCity) {
+    constraintRules.push('- Account for travel time between cities and allocate the right number of nights to each destination without rushing.');
+  }
+
+  const constraintBlock = constraintRules.length > 0
+    ? `Constraint requirements:\n${constraintRules.join('\n')}\n\n`
+    : '';
+
+  const accuracyBlock = 'Fact checking and accuracy rules:\n'
+    + '- Do not invent opening hours, ticket prices, transit routes, or travel times.\n'
+    + '- Only recommend real, currently operating places.\n'
+    + '- If uncertain about seasonal hours, booking windows, or transit schedules, explicitly flag them for verification rather than guessing.\n\n';
+
+  let outputBlock = '';
+  if (isDayTrip) {
+    outputBlock = 'Output format:\n'
+      + '1) Outbound and return transit plan with departure times, station names, and travel duration.\n'
+      + '2) Timed morning, midday, and afternoon schedule grouped by neighborhood to prevent zig-zagging.\n'
+      + '3) 2-3 specific meal and snack picks matching budget and party size.\n'
+      + '4) Estimated total cost breakdown for transit, food, and admissions with tips to save.\n'
+      + '5) One weather contingency plan ("if it rains" swap).\n'
+      + '6) Advance booking checklist: what to book ahead vs what to leave flexible.\n'
+      + 'Keep travel times realistic. Flag anything that needs an advance reservation, permit, or visa.';
+  } else if (isMultiCity) {
+    outputBlock = 'Output format:\n'
+      + '1) Route overview: recommended nights per city and intercity transit legs (train or flight options, travel duration, best time of day to transfer).\n'
+      + '2) Day-by-day plan for each city with morning, afternoon, and evening blocks grouped by neighborhood to prevent zig-zagging.\n'
+      + '3) 2-3 specific food picks per day at the stated budget.\n'
+      + '4) Daily and overall cost breakdown by category with actionable ways to save.\n'
+      + '5) One "if it rains" swap per destination.\n'
+      + '6) Advance booking timeline: what to book ahead vs what to keep flexible.\n'
+      + 'Keep travel times realistic. Flag anything that needs an advance reservation, permit, or visa.';
+  } else {
+    outputBlock = 'Output format:\n'
+      + "1) A day-by-day plan with morning, afternoon, and evening blocks, grouped by neighborhood so I'm not zig-zagging.\n"
+      + '2) 2-3 specific food picks per day at my budget.\n'
+      + '3) Cost breakdown per day by category with actionable ways to save.\n'
+      + '4) One "if it rains" swap per day.\n'
+      + '5) Advance booking checklist: what to book ahead vs wing it.\n'
+      + 'Keep travel times realistic. Flag anything that needs an advance reservation, permit, or visa.';
+  }
+
+  return `${intro}\n\n`
+    + `Destination: ${dest}\n`
+    + `Dates/length: ${when}\n`
+    + `Travelers: ${who}\n`
+    + `Budget: ${budget}\n`
+    + `Pace: ${pace}\n`
+    + `Interests: ${ints}\n`
+    + `Constraints: ${cons}\n\n`
+    + constraintBlock
+    + accuracyBlock
+    + outputBlock;
 }
 
 // The request in another language. The visitor's own words stay as typed;

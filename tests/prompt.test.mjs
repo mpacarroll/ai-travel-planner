@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TAGS, DEFAULTS, CHECKLIST, buildPrompt, escapeHtml, resultHtml, scrollOptions } from '../tool/prompt.js';
 import { INTERESTS } from '../tool/brief.js';
+import { QUALITY_ON, qualityOn } from '../tool/flags.js';
 
 const PACE = 'Balanced: see the highlights without a death march';
 const EXAMPLE = {
@@ -102,3 +103,39 @@ test('scrolling is instant for anyone who asked for reduced motion', () => {
   assert.deepEqual(scrollOptions(true), { behavior: 'auto', block: 'nearest' });
   assert.deepEqual(scrollOptions(false), { behavior: 'smooth', block: 'nearest' });
 });
+
+test('quality prompt builder generates enhanced prompts across all profiles', () => {
+  assert.equal(QUALITY_ON, false);
+  assert.equal(qualityOn({ hostname: 'mpacarroll.github.io', search: '?quality=1' }), false);
+  assert.equal(qualityOn({ hostname: 'mpacarroll.github.io', search: '' }), false);
+  assert.equal(qualityOn({ hostname: 'localhost', search: '' }), false);
+  assert.equal(qualityOn({ hostname: 'localhost', search: '?quality=1' }), true);
+  assert.equal(qualityOn({ hostname: '127.0.0.1', search: '?a=b&quality=1' }), true);
+  assert.equal(qualityOn({ hostname: 'branch-preview.ai-travel-planner.pages.dev', search: '?quality=1' }), true);
+  assert.equal(qualityOn({ hostname: 'ai-travel-planner.pages.dev', search: '?quality=1' }), false);
+  assert.equal(qualityOn({ hostname: 'evilpages.dev', search: '?quality=1' }), false);
+  assert.equal(qualityOn(undefined), false);
+  assert.equal(qualityOn({ hostname: 'mpacarroll.github.io' }, true), true);
+
+  const qDay = buildPrompt({ destination: 'Toledo', when: '1 day trip', constraints: 'back by 7 PM' }, 'en', { quality: true });
+  assert.match(qDay, /detailed day trip itinerary/i);
+  assert.match(qDay, /outbound and return transit plan/i);
+
+  const qMulti = buildPrompt({ destination: 'Rome, Florence, Venice, Italy', when: '9 days' }, 'en', true);
+  assert.match(qMulti, /multi-city itinerary/i);
+  assert.match(qMulti, /route overview: recommended nights per city/i);
+
+  const qCombo = buildPrompt({
+    destination: 'London, UK',
+    when: '5 days',
+    who: 'solo parent with toddler and stroller on shoestring budget',
+    budget: '£30/day',
+    constraints: 'step-free access; wheelchair accessible routes; afternoon nap',
+  }, 'en', { quality: true });
+  assert.match(qCombo, /step-free access/i);
+  assert.match(qCombo, /child nap and rest schedules/i);
+  assert.match(qCombo, /enforce the budget limit strictly/i);
+  assert.match(qCombo, /neighborhood safety for solo travelers/i);
+  assert.match(qCombo, /Fact checking and accuracy rules/i);
+});
+

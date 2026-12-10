@@ -29,3 +29,14 @@ export function savedOn(loc, on = SAVED_ON) {
   if (!loc || !isPreviewHost(loc.hostname)) return false;
   return new URLSearchParams(loc.search || '').get('saved') === '1';
 }
+
+// Improved prompt builder with constraint enforcement, fact checks, and tailored output formats (hq#1909).
+// Preview: add ?quality=1.
+export const QUALITY_ON = false;
+
+export function qualityOn(loc, on = QUALITY_ON) {
+  if (on) return true;
+  if (!loc || !isPreviewHost(loc.hostname)) return false;
+  return new URLSearchParams(loc.search || '').get('quality') === '1';
+}
+
