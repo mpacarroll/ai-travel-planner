@@ -3,7 +3,7 @@
 // after this file and reads the same form through the DOM.
 import { TAGS, buildPrompt, resultHtml, scrollOptions } from './prompt.js';
 import { LANGUAGES } from './languages.js';
-import { languageOn, savedOn } from './flags.js';
+import { languageOn, savedOn, qualityOn } from './flags.js';
 import { listSaved, saveRequest, duplicateRequest, deleteRequest, titleOf, statusText } from './saved.js';
 
 const $ = (id) => document.getElementById(id);
@@ -55,9 +55,11 @@ if (langOn) {
   sel.onchange = () => { if ($('out').classList.contains('on')) build(true); };
 }
 
+const qualOn = qualityOn(location);
+
 function build(quiet) {
   const language = langOn ? $('lang').value : 'en';
-  const prompt = buildPrompt(answers(), language);
+  const prompt = buildPrompt(answers(), language, { quality: qualOn });
   const o = $('out');
   o.innerHTML = resultHtml(prompt, language);
   o.classList.add('on');

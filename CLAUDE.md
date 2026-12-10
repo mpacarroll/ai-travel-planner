@@ -64,3 +64,8 @@ rule in README.md says new features belong in TripDeputy.
 can hand it a full or blocked fake. The page's "nothing is saved or sent" line is `#privacy-line`
 and only changes while `SAVED_ON` is on; never turn the flag on without that wording going live
 with it. Turning it on is Michael's call, for the same maintenance-rule reason as the languages.
+
+## Prompt quality eval set (hq#1909, 2026-12-10)
+
+`tests/eval-requests.mjs` holds 30 evaluation requests across six categories (solo, family, accessible, tight budget, day trip, and multi-city). `tests/eval-checks.mjs` runs golden checks across three pillars: constraints, grounding (no invented facts), and structured output formatting. Run `node scripts/score-prompts.mjs` to score prompts and display a comparison table. The improved prompt builder is gated by `QUALITY_ON` in `tool/flags.js`, which defaults off in production and can be previewed with `?quality=1`.
+
